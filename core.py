@@ -71,17 +71,7 @@ class Corpus:
         return {**self.retriever.status(),'corpus_version':self.manifest.get('corpus_version','unversioned')}
 
 
-def validate_answer(answer,evidence):
-    if not isinstance(answer,dict) or not isinstance(answer.get('status'),str) or answer['status'] not in {'answered','insufficient_information'}:
-        raise ValueError('Return status answered or insufficient_information.')
-    text=answer.get('answer')
-    if not isinstance(text,str) or not text.strip() or len(text)>6000:
-        raise ValueError('Answer must contain 1-6000 characters.')
-    citations=answer.get('citations')
-    if not isinstance(citations,list) or len(citations)>6:
-        raise ValueError('Return a citations list with at most six entries.')
-    if answer['status']=='insufficient_information':
-        return {'status':answer['status'],'answer':text.strip(),'citations':[]}
+def validate_citations(citations, evidence):
     if not citations:
         raise ValueError('An answered response needs a supporting citation from a passage you read.')
     checked=[]
@@ -99,4 +89,4 @@ def validate_answer(answer,evidence):
             raise ValueError('The quote is not in the source. Copy a short exact phrase from read_passage; do not add backslashes or paraphrase it.')
         source=evidence[source_id]
         checked.append({'source_id':source_id,'quote':quote.strip(),'document':source['document'],'page':source['page'],'text':source['text'],'path':source.get('path'),'corpus_version':source.get('corpus_version')})
-    return {'status':'answered','answer':text.strip(),'citations':checked}
+    return checked

@@ -1,8 +1,0 @@
-fastapi==0.166.0
-uvicorn==0.56.0
-litellm==1.113.1
-google-auth==2.63.4
-requests==2.34.2
-pypdf==7.3.1
-numpy>=2.2,<3
-faiss-cpu>=1.12,<2

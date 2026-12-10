@@ -67,7 +67,7 @@ def test_dense_error_preserves_sanitized_service_diagnostics(tmp_path):
 def test_recovered_embedding_keeps_hybrid_scope_and_canonical_read_guards(tmp_path, monkeypatch):
     import embeddings
     from embeddings import VertexEmbeddingClient
-    from core import Corpus, validate_answer
+    from core import Corpus, validate_citations
     sources = [passage('outside', 'Tools in another lecture.', 'Outside'),
                passage('inside', 'A harness executes the requested tool.', 'Selected')]
     index = built(tmp_path, sources, {sources[0]['text']: [1, 0], sources[1]['text']: [.5, 1]})
@@ -89,9 +89,8 @@ def test_recovered_embedding_keeps_hybrid_scope_and_canonical_read_guards(tmp_pa
     assert session.calls == 2
     assert [(hit['id'], hit['method']) for hit in hits] == [('inside', 'hybrid')]
     read = corpus.read('inside', {hit['id']: hit for hit in hits})
-    accepted = validate_answer({'status': 'answered', 'answer': 'The harness executes tools.',
-                               'citations': [{'source_id': 'inside', 'quote': read['text']}]}, {'inside': read})
-    assert accepted['citations'][0]['document'] == 'Selected'
+    accepted = validate_citations([{'source_id': 'inside', 'quote': read['text']}], {'inside': read})
+    assert accepted[0]['document'] == 'Selected'
     with pytest.raises(ValueError, match='source_id'):
         corpus.read('outside', {hit['id']: hit for hit in hits})
 

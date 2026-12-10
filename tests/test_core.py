@@ -1,5 +1,5 @@
 import pytest
-from core import Corpus, validate_answer
+from core import Corpus, validate_citations
 
 @pytest.fixture
 def corpus():
@@ -16,19 +16,18 @@ def test_read_requires_retrieved_id(corpus):
 def test_unknown_quote_and_citation_are_rejected(corpus):
     evidence={'a:p1:c1': corpus.passages['a:p1:c1']}
     with pytest.raises(ValueError):
-        validate_answer({'status':'answered','answer':'Wrong','citations':[{'source_id':'unknown','quote':'fake'}]}, evidence)
+        validate_citations([{'source_id':'unknown','quote':'fake'}], evidence)
     with pytest.raises(ValueError):
-        validate_answer({'status':'answered','answer':'Wrong','citations':[{'source_id':'a:p1:c1','quote':'fabricated words'}]}, evidence)
+        validate_citations([{'source_id':'a:p1:c1','quote':'fabricated words'}], evidence)
 
-def test_answer_requires_evidence(corpus):
+def test_supported_point_requires_a_citation():
     with pytest.raises(ValueError):
-        validate_answer({'status':'answered','answer':'Unsupported','citations':[]},{})
+        validate_citations([], {})
 
-def test_valid_quote_and_abstention(corpus):
+def test_valid_quote(corpus):
     evidence={'a:p1:c1':corpus.passages['a:p1:c1']}
-    result=validate_answer({'status':'answered','answer':'A tool schema includes parameter definitions.','citations':[{'source_id':'a:p1:c1','quote':'parameter JSON schema'}]},evidence)
-    assert result['citations'][0]['document']=='Tools'
-    assert validate_answer({'status':'insufficient_information','answer':'Not in these materials.','citations':[]},{})['status']=='insufficient_information'
+    citations=validate_citations([{'source_id':'a:p1:c1','quote':'parameter JSON schema'}], evidence)
+    assert citations[0]['document']=='Tools'
 
 def test_load_reads_only_passage_file_and_canonical_text(tmp_path):
     import json
@@ -53,7 +52,7 @@ def test_canonical_source_path_must_stay_inside_corpus(tmp_path):
 
 def test_citation_id_is_a_scalar_string(corpus):
     with pytest.raises(ValueError):
-        validate_answer({'status':'answered','answer':'Bad','citations':[{'source_id':['a:p1:c1'],'quote':'parameter JSON schema'}]},corpus.passages)
+        validate_citations([{'source_id':['a:p1:c1'],'quote':'parameter JSON schema'}], corpus.passages)
 
 
 def test_full_public_question_length_is_supported_for_one_pass_retrieval(corpus):
