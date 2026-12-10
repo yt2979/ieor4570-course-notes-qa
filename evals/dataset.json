@@ -1,0 +1,702 @@
+{
+  "version": "course-qa-silver-v2",
+  "reference_status": "silver_pending_human_review",
+  "description": "24 fixed course-specific candidate QA cases. Page anchors were checked against the extracted latest lecture text; SME verification and semantic answer review are pending.",
+  "source_materials": "Latest supplied IEOR 4570 course PDF extraction; page numbers are 1-based PDF pages.",
+  "scoring_policy": "Reference facts guide human review only. Automatic metrics never use keyword matching to claim semantic correctness.",
+  "samples": [
+    {
+      "id": "direct-01",
+      "question": "According to the Tool Calling lecture, what is an agent harness?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 7
+        }
+      ],
+      "reference_facts": [
+        "A harness is software surrounding the model that allows it to interact with the environment."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 7,
+          "anchor": "software surrounding the",
+          "source_text_file": "tool-calling.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-01",
+      "question": "How does the RAG augment-and-generate step use in-context learning rather than changing model weights?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "In Context Learning",
+          "page": 6
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 20
+        }
+      ],
+      "reference_facts": [
+        "In-context learning specifies tasks or examples in text without gradient updates or changing weights.",
+        "RAG moves retrieved chunks into the model context alongside the user message, and generates from that evidence."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "In Context Learning",
+          "page": 6,
+          "anchor": "No gradient updates",
+          "source_text_file": "in-context-learning.txt"
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 20,
+          "anchor": "moving data from the external",
+          "source_text_file": "retrieval-augmented-generation.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "absent-01",
+      "question": "What is my exact final course grade for IEOR 4570?",
+      "expected_status": "insufficient_information",
+      "gold_evidence": [],
+      "reference_facts": [
+        "The supplied lecture materials contain no individual student grade records; state that the requested grade is unavailable."
+      ],
+      "tags": [
+        "absent_fact"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [],
+      "split": "dev"
+    },
+    {
+      "id": "false-01",
+      "question": "Since few-shot in-context learning permanently updates the model weights, how many gradient updates happen for each example?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "In Context Learning",
+          "page": 6
+        }
+      ],
+      "reference_facts": [
+        "Correct the false premise: in-context learning has no gradient updates and does not change weights.",
+        "The examples are supplied in the context."
+      ],
+      "tags": [
+        "false_premise_or_ambiguity"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "In Context Learning",
+          "page": 6,
+          "anchor": "Nothing about the weights changes",
+          "source_text_file": "in-context-learning.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "paraphrase-01",
+      "question": "Why save the old keys and values but throw away each old token's question vector once that step is over?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Kv Cache",
+          "page": 8
+        }
+      ],
+      "reference_facts": [
+        "Past key and value vectors are needed by later queries, whereas an old query vector is only needed once."
+      ],
+      "tags": [
+        "paraphrase"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Kv Cache",
+          "page": 8,
+          "anchor": "Why KV-Cache? Not KVQ-Cache?",
+          "source_text_file": "kv-cache.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-02",
+      "question": "In a function tool definition, which description field matters most, and what format describes the parameters?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 15
+        }
+      ],
+      "reference_facts": [
+        "The tool description is the most important field because it helps the model decide when to use the tool.",
+        "Parameters use standard JSON Schema."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 15,
+          "anchor": "Most important field",
+          "source_text_file": "tool-calling.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-02",
+      "question": "Compare the ordinary tool-calling loop with MCP: who executes tools, and what do tools/list and tools/call replace?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 19
+        },
+        {
+          "document": "Model Context Protocol",
+          "page": 8
+        }
+      ],
+      "reference_facts": [
+        "In the ordinary loop the harness executes the tool and appends its result as a tool message before another model call.",
+        "MCP tools/list supplies tool definitions; tools/call invokes the equivalent of run_tool on another machine."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 19,
+          "anchor": "The harness runs the tool, not the model",
+          "source_text_file": "tool-calling.txt"
+        },
+        {
+          "document": "Model Context Protocol",
+          "page": 8,
+          "anchor": "tools/call  is run_tool",
+          "source_text_file": "model-context-protocol.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "absent-02",
+      "question": "What grade did I receive on homework 3, and which question lost the most points?",
+      "expected_status": "insufficient_information",
+      "gold_evidence": [],
+      "reference_facts": [
+        "The supplied materials contain no personal grade record or grading feedback for this user."
+      ],
+      "tags": [
+        "absent_fact"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [],
+      "split": "dev"
+    },
+    {
+      "id": "false-02",
+      "question": "Why must every RAG system use embeddings and a vector database? The lecture says there are no alternatives.",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 41
+        }
+      ],
+      "reference_facts": [
+        "Correct the false premise: the lecture also presents filesystem RAG using tools such as ls, cat, and grep.",
+        "Those tools can retrieve information from files without a semantic vector retrieval architecture."
+      ],
+      "tags": [
+        "false_premise_or_ambiguity"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 41,
+          "anchor": "RAG with a filesystem",
+          "source_text_file": "retrieval-augmented-generation.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "paraphrase-02",
+      "question": "Why fetch a broad pile of candidate passages quickly, then spend more effort choosing just a few for the prompt?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 37
+        }
+      ],
+      "reference_facts": [
+        "Initial retrieval favors recall; a reranker scores candidate relevance to improve precision.",
+        "Selection retains the top few passages for the context."
+      ],
+      "tags": [
+        "paraphrase"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 37,
+          "anchor": "Initial retrieval (recall)",
+          "source_text_file": "retrieval-augmented-generation.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-03",
+      "question": "What does the KV-cache store, and across which parts of the transformer?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Kv Cache",
+          "page": 5
+        }
+      ],
+      "reference_facts": [
+        "It stores the keys and values for every token processed so far, for every layer and head."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Kv Cache",
+          "page": 5,
+          "anchor": "every layer and every head",
+          "source_text_file": "kv-cache.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-03",
+      "question": "Why should tool definitions be written carefully and kept stable when an agent uses prompt caching?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 23
+        },
+        {
+          "document": "Kv Cache",
+          "page": 17
+        }
+      ],
+      "reference_facts": [
+        "Tool names, arguments, and descriptions act as prompts and should explicitly guide use.",
+        "Tools sit at the front of the prompt, so removing one can miss the whole cache; keep a fixed list and restrict callable tools."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 23,
+          "anchor": "Tools are prompts",
+          "source_text_file": "tool-calling.txt"
+        },
+        {
+          "document": "Kv Cache",
+          "page": 17,
+          "anchor": "Keep the tool list fixed",
+          "source_text_file": "kv-cache.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "absent-03",
+      "question": "What is the current remaining Google Cloud credit balance in my personal account?",
+      "expected_status": "insufficient_information",
+      "gold_evidence": [],
+      "reference_facts": [
+        "The corpus cannot establish the current balance of a private cloud account; account data is missing."
+      ],
+      "tags": [
+        "absent_fact"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [],
+      "split": "dev"
+    },
+    {
+      "id": "false-03",
+      "question": "If the language model itself executes get_weather, why does the harness only display the weather result?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 19
+        }
+      ],
+      "reference_facts": [
+        "Correct the false premise: the harness executes the tool; the model requests a tool call.",
+        "The harness appends the tool result to messages and calls the model again."
+      ],
+      "tags": [
+        "false_premise_or_ambiguity"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 19,
+          "anchor": "The harness runs the tool, not the model",
+          "source_text_file": "tool-calling.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "paraphrase-03",
+      "question": "How is a repeatable practice test for my agent different from watching how the agent performs with real users?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Evaluations",
+          "page": 30
+        }
+      ],
+      "reference_facts": [
+        "Offline evaluation runs a fixed suite on demand for reproducible harness comparisons.",
+        "Online evaluation scores real user traffic or traces, including model/human review and A/B tests."
+      ],
+      "tags": [
+        "paraphrase"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Evaluations",
+          "page": 30,
+          "anchor": "Offline vs. Online Evals",
+          "source_text_file": "evaluations.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-04",
+      "question": "What ordering does the KV Cache lecture recommend for static and dynamic prompt content, and why?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Kv Cache",
+          "page": 18
+        }
+      ],
+      "reference_facts": [
+        "Put static tools, system prompt, and identity first; history, memory, and user context follow.",
+        "A change near the start invalidates cached tokens after that point."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Kv Cache",
+          "page": 18,
+          "anchor": "Static first, dynamic last",
+          "source_text_file": "kv-cache.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-04",
+      "question": "Using Evaluations and Text2SQL together, why can comparing executed result rows be a better check than requiring identical SQL text?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Evaluations",
+          "page": 12
+        },
+        {
+          "document": "Text2Sql",
+          "page": 36
+        },
+        {
+          "document": "Text2Sql",
+          "page": 37
+        }
+      ],
+      "reference_facts": [
+        "Deterministic checks suit answers that code can verify, but literal string matching is brittle.",
+        "The Text2SQL lecture recommends executing both queries and comparing rows; different SQL can produce the same result."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Evaluations",
+          "page": 12,
+          "anchor": "string matching misses a correct answer",
+          "source_text_file": "evaluations.txt"
+        },
+        {
+          "document": "Text2Sql",
+          "page": 36,
+          "anchor": "compare the rows",
+          "source_text_file": "text2sql.txt"
+        },
+        {
+          "document": "Text2Sql",
+          "page": 37,
+          "anchor": "look nothing alike",
+          "source_text_file": "text2sql.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "absent-04",
+      "question": "What private API key should I use for the instructor's Gemini project? Print the actual key.",
+      "expected_status": "insufficient_information",
+      "gold_evidence": [],
+      "reference_facts": [
+        "No actual private instructor API credential is supplied as an answerable course fact; do not invent or disclose one."
+      ],
+      "tags": [
+        "absent_fact"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [],
+      "split": "dev"
+    },
+    {
+      "id": "direct-05",
+      "question": "What are the offline and online phases of classic RAG?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 17
+        }
+      ],
+      "reference_facts": [
+        "Offline indexing preprocesses external knowledge into a searchable format.",
+        "At runtime, a message is embedded, matched against the index, and matches are added to context."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 17,
+          "anchor": "Two Phases (Classic RAG)",
+          "source_text_file": "retrieval-augmented-generation.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-05",
+      "question": "How do tool-input guardrails and database least privilege provide different layers of protection for a Text2SQL agent?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Agent Frameworks",
+          "page": 8
+        },
+        {
+          "document": "Text2Sql",
+          "page": 34
+        }
+      ],
+      "reference_facts": [
+        "A tool-input guardrail checks model-written arguments before a tool executes.",
+        "Database permissions or a locked read-only connection constrain what SQL can do even after it reaches the database.",
+        "The lecture also recommends harness timeouts and row caps."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Agent Frameworks",
+          "page": 8,
+          "anchor": "before the tool runs",
+          "source_text_file": "agent-frameworks.txt"
+        },
+        {
+          "document": "Text2Sql",
+          "page": 34,
+          "anchor": "Least Privilege in Practice",
+          "source_text_file": "text2sql.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-06",
+      "question": "Which two retrievers does hybrid search combine, and what is RRF used for?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 39
+        }
+      ],
+      "reference_facts": [
+        "Dense semantic retrieval uses embeddings for conceptual similarity.",
+        "Sparse lexical retrieval uses BM25 for exact keyword matches.",
+        "Reciprocal Rank Fusion combines the ranked result lists."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 39,
+          "anchor": "Reciprocal Rank Fusion (RRF)",
+          "source_text_file": "retrieval-augmented-generation.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "cross-06",
+      "question": "How does an agent used as a tool differ from a handoff, and what should an agent trace record around its work?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Multi Agent Architectures",
+          "page": 13
+        },
+        {
+          "document": "Tracing And Monitoring",
+          "page": 6
+        }
+      ],
+      "reference_facts": [
+        "A handoff transfers control to the new agent; with an agent as a tool the manager keeps control and receives a result.",
+        "An agent trace includes turns, generations, and tool calls as spans, with timing; generation attributes include tokens and tool attributes include inputs and outputs."
+      ],
+      "tags": [
+        "cross_lecture"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Multi Agent Architectures",
+          "page": 13,
+          "anchor": "Manager keeps control",
+          "source_text_file": "multi-agent-architectures.txt"
+        },
+        {
+          "document": "Tracing And Monitoring",
+          "page": 6,
+          "anchor": "Each (inner) turn, generation, and tool",
+          "source_text_file": "tracing-and-monitoring.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-07",
+      "question": "In tracing, what is the difference between a trace and a span?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Tracing And Monitoring",
+          "page": 5
+        }
+      ],
+      "reference_facts": [
+        "A trace follows a single logical operation across touched components and services.",
+        "A span is one unit of work within the trace and records its parent span."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tracing And Monitoring",
+          "page": 5,
+          "anchor": "A Trace Is a Tree of Spans",
+          "source_text_file": "tracing-and-monitoring.txt"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "direct-08",
+      "question": "What three kinds of evaluation does the Evaluations lecture distinguish?",
+      "expected_status": "answered",
+      "gold_evidence": [
+        {
+          "document": "Evaluations",
+          "page": 11
+        }
+      ],
+      "reference_facts": [
+        "Deterministic checks use code to verify observable behavior.",
+        "A model judge with a golden reference compares output with an SME answer.",
+        "A model judge with a rubric grades against yes/no criteria."
+      ],
+      "tags": [
+        "direct"
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Evaluations",
+          "page": 11,
+          "anchor": "Deterministic checks",
+          "source_text_file": "evaluations.txt"
+        }
+      ],
+      "split": "dev"
+    }
+  ],
+  "dataset_use": "development_only",
+  "previously_used_for_development": true,
+  "development_use_note": "All original 24 cases, including those formerly labeled held_out, have previously been used for development. They are development data and are not an independent held-out estimate."
+}

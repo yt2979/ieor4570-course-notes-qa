@@ -1,0 +1,18 @@
+steps:
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ['storage', 'cp', 'gs://ieor-4570-f26-yt2979_cloudbuild/course-notes/course-corpus-course-text-v2-805dcbd0788d3b91e5f1.tar.gz', '/workspace/course-corpus.tar.gz']
+  - name: python:3.13-slim
+    entrypoint: python3
+    args: ['scripts/prepare_corpus.py', '--archive', '/workspace/course-corpus.tar.gz']
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/course-notes-qa:$BUILD_ID', '.']
+  - name: gcr.io/cloud-builders/docker
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/course-notes-qa:$BUILD_ID']
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ['run', 'deploy', 'course-notes-qa', '--image', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/course-notes-qa:$BUILD_ID', '--region', 'us-central1', '--project', '$PROJECT_ID', '--service-account', '896481216161-compute@developer.gserviceaccount.com', '--set-env-vars', 'GOOGLE_CLOUD_PROJECT=$PROJECT_ID,GEMINI_MODEL=vertex_ai/gemini-3.5-flash-lite', '--max-instances', '1', '--concurrency', '4', '--memory', '1Gi', '--timeout', '180', '--iap', '--quiet']
+options:
+  logging: CLOUD_LOGGING_ONLY
+serviceAccount: projects/ieor-4570-f26-yt2979/serviceAccounts/896481216161-compute@developer.gserviceaccount.com
+timeout: 1200s

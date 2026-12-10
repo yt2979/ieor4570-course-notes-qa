@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.env
+output
+corpus/index/embeddings-cache.json
+course-corpus.tar.gz
+docs/development

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Course Notes Q&A</title>
+<style>
+:root{color-scheme:light;--ink:#182d2c;--muted:#5c6c67;--line:#d8e1d9;--paper:#f5f4ef;--green:#1c5548}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.6}header{display:flex;justify-content:space-between;align-items:center;padding:22px 5%;border-bottom:1px solid var(--line);gap:20px}.brand{font-weight:750;letter-spacing:-.7px;font-size:22px}.course{font-size:13px;color:var(--muted)}main{max-width:1280px;margin:auto;padding:40px 5%;display:grid;grid-template-columns:250px minmax(0,1fr);gap:55px}aside h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px}aside p{color:var(--muted);font-size:13px}.document{display:flex;gap:10px;align-items:flex-start;margin:13px 0;font-size:14px}.document input{margin-top:7px;accent-color:var(--green)}.doccount{font-size:11px;color:var(--muted)}.title{font:clamp(36px,4.2vw,56px)/1.13 Georgia,serif;letter-spacing:-1.3px;margin:4px 0 18px;max-width:680px}.intro{max-width:590px;color:var(--muted);margin-bottom:26px}.askbox{background:#fff;border:1px solid #b3c8bc;border-radius:8px;padding:18px;box-shadow:0 4px 15px #183c2d06}label[for=question]{font-size:12px;font-weight:650;color:var(--green)}textarea{width:100%;resize:vertical;min-height:100px;border:0;background:transparent;outline-offset:4px;padding:10px 0;color:var(--ink);line-height:1.5}.actions{display:flex;align-items:center;justify-content:space-between;gap:20px}.hint{font-size:12px;color:var(--muted)}.primary{background:var(--green);color:white;border:0;border-radius:5px;padding:10px 20px;font-weight:600}.examples{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0 30px}.example{background:transparent;border:1px solid var(--line);border-radius:5px;padding:7px 11px;font-size:12px;color:#3f5d51}.sectionlabel{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;margin:24px 0 10px}.answer{white-space:pre-wrap;font-size:17px;line-height:1.8}.result{border-top:1px solid var(--line);padding-top:6px}.status{font-size:13px;color:var(--green);padding:12px 0}.error{color:#8b2e29}.source{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 17px;margin:11px 0}.source summary{cursor:pointer;font-size:14px;font-weight:600}.source blockquote{margin:15px 0;border-left:3px solid #a7c0b0;padding-left:14px;font-size:14px}.source-link{font-size:15px;font-weight:650;text-underline-offset:3px}.source .filename{font-size:12px;color:var(--muted);margin:3px 0 8px}.source details{margin-top:9px}.source details summary{font-size:12px;font-weight:400;color:var(--muted)}.source blockquote{white-space:pre-wrap}.coverage{font-size:13px;color:var(--muted);margin:14px 0 20px}.point{border-left:3px solid #b1c7b7;padding:0 0 0 17px;margin:22px 0 28px}.point.missing{border-color:#c9b681}.point h2{font-size:17px;line-height:1.45;margin:0 0 8px}.point .answer{font-size:16px}.point-state{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:4px}.point-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.point-links a{font-size:12px;background:#eaf0e8;border-radius:4px;padding:4px 8px;text-underline-offset:2px}.trace{margin-top:22px}.trace summary{cursor:pointer;font-size:13px;color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;font:12px/1.6 ui-monospace,monospace;background:#eaece5;padding:14px;border-radius:5px}.meta{font-size:12px;color:var(--muted);margin:22px 0}footer{border-top:1px solid var(--line);padding:20px 5%;font-size:12px;color:var(--muted)}.empty{padding:20px 0 45px;color:var(--muted);font-size:14px}a{color:var(--green)}:focus-visible{outline:3px solid #8cac99;outline-offset:3px}@media(max-width:760px){main{grid-template-columns:1fr;gap:24px;padding-top:25px}aside{border-bottom:1px solid var(--line);padding-bottom:16px}#documents{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.document{margin:4px 0}.title{font-size:38px}header{align-items:flex-start}.course{text-align:right;max-width:120px}.actions{align-items:flex-end}.hint{max-width:150px}}
+</style></head><body>
+<header><div class="brand">Course Notes Q&A</div><div class="course">IEOR 4570 · Course study companion</div></header>
+<main><aside><h2>Your course library</h2><p>Choose the lecture decks the agent can use.</p><div id="documents" aria-label="Course documents">Loading documents…</div><p id="libraryCount"></p><p>Each reference names the lecture file and original PDF page. Open it to check the slide. Each question starts a fresh search; image-only diagrams are not searchable.</p></aside>
+<section><h1 class="title">Go back to the source.</h1><p class="intro">Ask a question about your lectures. Get an explanation you can check against the actual course material.</p>
+<form id="form" class="askbox"><label for="question">YOUR QUESTION</label><textarea id="question" required maxlength="3000" placeholder="How does a tool-calling loop work?" aria-describedby="privacy"></textarea><div class="actions"><span id="privacy" class="hint">Your question and retrieved excerpts are sent to Google Vertex AI.</span><button class="primary" id="ask" type="submit">Ask the materials</button></div></form>
+<div class="examples"><button class="example" type="button" data-question="How does the harness execute a tool-calling loop?">Explain tool calling</button><button class="example" type="button" data-question="Using Tool Calling and KV Cache, explain (1) how tool schemas enter the prompt, (2) why changing them affects cache reuse and cost, and (3) how to arrange a cache-friendly agent prompt.">Connect two lectures</button><button class="example" type="button" data-question="What is my exact final course grade for IEOR 4570?">Test a missing answer</button></div>
+<div id="status" class="status" role="status" aria-live="polite"></div><div id="output"><div class="empty">Your answer, lecture/page references, and the agent's tool calls will appear here.</div></div>
+</section></main><footer>Built by yt2979 for IEOR 4570. This study aid can make mistakes. Check cited passages; a valid citation alone does not prove every claim.</footer>
+<script>
+const $=id=>document.getElementById(id);let busy=false;
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+async function load(){try{const r=await fetch('/api/documents');if(!r.ok)throw Error();const data=await r.json();$('documents').replaceChildren();let count=0;for(const d of data.documents){const label=el('label',undefined,'document'),input=el('input');input.type='checkbox';input.checked=true;input.value=d.name;label.title=d.filename;label.append(input,el('span',d.name));$('documents').append(label);count+=d.passages}$('libraryCount').textContent=`${data.documents.length} lecture decks · ${data.manifest?.total_pages||'?'} pages · ${count} passages`; $('libraryCount').append(el('div',data.retrieval?.dense_ready?'Semantic + keyword hybrid search':'Keyword search'))}catch{$('documents').textContent='Could not load the library. Reload the page.';$('ask').disabled=true}}
+for(const btn of document.querySelectorAll('.example'))btn.addEventListener('click',()=>{if(busy)return;$('question').value=btn.dataset.question;$('question').focus()});
+$('form').addEventListener('submit',async event=>{
+ event.preventDefault();if(busy)return;
+ const question=$('question').value.trim(),documents=[...document.querySelectorAll('#documents input:checked')].map(n=>n.value);
+ if(!question||!documents.length){$('status').textContent='Enter a question and select at least one document.';return}
+ busy=true;$('ask').disabled=true;$('status').className='status';
+ $('status').textContent='Breaking down the question, searching lectures, and checking each point…';$('output').replaceChildren();
+ try{
+  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,documents}),signal:AbortSignal.timeout(260000)});
+  const data=await r.json();
+  if(!r.ok){const detail=data.detail;const message=typeof detail==='string'?detail:detail?.message||'The request could not finish. Please try again.';if(detail?.trace?.length)renderTrace(detail.trace);throw Error(message)}
+  const output=$('output');
+  output.append(el('div',data.status==='answered'?'Answer with point-by-point sources':data.status==='partial'?'Partial answer · evidence gaps remain':'Not established by the available evidence','sectionlabel'));
+  if(Array.isArray(data.points)&&data.points.length)renderPoints(data,output);else output.append(el('div',data.answer,'answer'));
+  const sourcePages=renderSources(data.citations,output);renderTrace(data.trace);
+  output.append(el('div',`${data.elapsed_seconds}s · ${data.usage.input_tokens.toLocaleString()} input tokens · ${data.usage.output_tokens.toLocaleString()} output tokens · ${data.model.replace('vertex_ai/','')} · run ${data.run_id?.slice(0,8)||''}`,'meta'));
+  $('status').textContent=data.coverage?`${data.coverage.supported}/${data.coverage.parts} analysis points have sources · ${data.coverage.missing} evidence gap(s).`:data.status==='answered'?`${sourcePages} lecture page(s) referenced.`:'The agent did not find enough evidence to answer.';
+ }catch(error){$('status').className='status error';$('status').textContent=error.name==='TimeoutError'?'The request timed out. Try a shorter question.':error.message}
+ finally{busy=false;$('ask').disabled=false}
+});
+function renderPoints(data,output){
+ const coverage=data.coverage;
+ if(coverage){const overview=el('div',`${coverage.parts} analysis points · ${coverage.supported} with sources · ${coverage.missing} unresolved`,'coverage');overview.title='These checks account for the declared question breakdown; they are not a factual-accuracy score.';output.append(overview)}
+ data.points.forEach((point,index)=>{
+  const section=el('section',undefined,`point${point.status==='missing'?' missing':''}`);
+  const title=el('h2',`${index+1}. ${point.title}`);
+  const reason=point.reason==='not_selected'?'Required lecture not selected':point.reason==='budget_limit'?'More retrieval needed':'Evidence not established';
+  title.append(el('span',point.status==='supported'?'Sources attached':reason,'point-state'));
+  section.append(title,el('div',point.text,'answer'));
+  const links=el('div',undefined,'point-links'),seen=new Set();
+  for(const citationIndex of point.citation_indices||[]){
+   const source=data.citations[citationIndex-1];if(!source)continue;
+   const key=source.pdf_url;if(seen.has(key))continue;seen.add(key);
+   const link=el('a',`[${source.reference_number}] ${source.filename} · p. ${source.page}`);link.href=source.pdf_url;link.target='_blank';link.rel='noopener';links.append(link);
+  }
+  if(links.childNodes.length)section.append(links);output.append(section);
+ });
+}
+function renderSources(citations,output){
+ const pages=new Map();
+ for(const citation of citations){
+  const key=JSON.stringify([citation.filename,citation.page]);
+  if(!pages.has(key))pages.set(key,{...citation,quotes:new Set()});
+  pages.get(key).quotes.add(citation.quote);
+ }
+ if(!pages.size)return 0;
+ output.append(el('div','Lecture references · open the original slide','sectionlabel'));
+ let index=0;
+ for(const source of pages.values()){
+  const card=el('section',undefined,'source');
+  const link=el('a',`[${source.reference_number||++index}] ${source.document} · slide ${source.page}`,'source-link');
+  link.href=source.pdf_url;link.target='_blank';link.rel='noopener';
+  link.setAttribute('aria-label',`${source.filename}, page ${source.page}, open original PDF`);
+  card.append(link,el('div',`${source.filename} · PDF page ${source.page}`,'filename'));
+  const evidence=el('details');evidence.append(el('summary','View supporting excerpts'));
+  for(const quote of source.quotes)evidence.append(el('blockquote',quote));
+  card.append(evidence);output.append(card);
+ }
+ return pages.size;
+}
+function renderTrace(trace){const details=el('details',undefined,'trace');details.append(el('summary',`See how the agent checked this · ${trace.length} tool call(s)`));for(const entry of trace){details.append(el('div',entry.name,'sectionlabel'),el('pre',JSON.stringify({arguments:entry.args,result:entry.result},null,2)))}$('output').append(details)}load();
+</script></body></html>

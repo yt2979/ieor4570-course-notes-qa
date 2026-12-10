@@ -1,0 +1,5 @@
+{
+  "uri": "gs://ieor-4570-f26-yt2979_cloudbuild/course-notes/course-corpus-course-text-v2-805dcbd0788d3b91e5f1.tar.gz",
+  "sha256": "f10b17d03b17ae876a435a040b8ab6109ce26bb6428376437b770b2a75f41d8f",
+  "corpus_version": "course-text-v2-805dcbd0788d3b91e5f1"
+}

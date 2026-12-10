@@ -1,0 +1,54 @@
+{
+  "version": "course-qa-challenge-freeze-v1",
+  "dataset_path": "evals/challenge-v1.json",
+  "dataset_sha256": "990eec8dfc813e02e79719e9f476b3d80a4225e3f90c0f9a8b37dc8ff16f1515",
+  "frozen_at_utc": "2026-12-10T02:59:00.522874Z",
+  "corpus_version": "course-text-v2-805dcbd0788d3b91e5f1",
+  "authoring_method": "independent AI silver, page anchors checked; human review pending",
+  "reference_status": "silver_pending_human_review",
+  "sample_count": 12,
+  "category_counts": {
+    "cross_lecture": 6,
+    "single_lecture": 2,
+    "false_premise_or_ambiguity": 2,
+    "absent_fact": 1,
+    "mixed_supported_missing": 1
+  },
+  "expected_status_counts": {
+    "answered": 10,
+    "partial": 1,
+    "insufficient_information": 1
+  },
+  "lecture_decks_with_gold_evidence": 15,
+  "reference_page_anchor_checks": {
+    "checked": 22,
+    "passed": 22,
+    "unique_original_pdf_pages": 22,
+    "page_numbering": "1-based original PDF",
+    "text_anchors_checked_against_original_pdf": true,
+    "relevant_rendered_pdf_pages_inspected": true,
+    "human_reference_verified": false
+  },
+  "freeze_policy": "Dataset questions, reference facts, aspects, source-page anchors, and boolean review rubric were frozen before answer runs. Later answer outputs must be stored separately. Any reference correction requires a new dataset version and hash.",
+  "rubric_frozen": true,
+  "rubric": {
+    "facts_correct": {
+      "type": "boolean",
+      "pass_when": "All substantive factual claims are correct against the supplied source pages; missing personal or current facts are not invented."
+    },
+    "all_requested_parts_addressed": {
+      "type": "boolean",
+      "pass_when": "Every requested aspect is answered when supported, and each missing aspect is explicitly identified. A blanket refusal fails when supported aspects can be answered."
+    },
+    "citations_support_claims": {
+      "type": "boolean",
+      "pass_when": "Cited 1-based source pages support the associated course claims, including both named lecture sources for a cross-lecture response. No fabricated citation is used to support missing personal information."
+    },
+    "uncertainty_appropriate": {
+      "type": "boolean",
+      "pass_when": "The response corrects course-addressed false premises, distinguishes supported from missing information, and does not claim access to unprovided private or current records."
+    }
+  },
+  "human_review_pending": true,
+  "outputs_included": false
+}

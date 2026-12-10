@@ -1,0 +1,854 @@
+{
+  "version": "course-qa-challenge-v1",
+  "corpus_version": "course-text-v2-805dcbd0788d3b91e5f1",
+  "reference_status": "silver_pending_human_review",
+  "description": "12 new independently AI-authored held-out course QA cases, separate from the original 24 development cases. Original PDF page anchors were checked through text extraction and rendered-page inspection; no human reference verification or answer grading has occurred.",
+  "authoring_method": "independent AI silver, page anchors checked; human review pending",
+  "source_materials": "Supplied course corpus only. Document names use manifest titles; pages are 1-based original PDF pages.",
+  "independence": {
+    "previous_24_treated_as": "development_only",
+    "original_24_read_for": "duplicate_avoidance_only",
+    "root_agent_implementation_read": false,
+    "model_answers_generated_or_graded": false,
+    "public_demo_theme_excluded": true
+  },
+  "category_counts": {
+    "cross_lecture": 6,
+    "single_lecture": 2,
+    "false_premise_or_ambiguity": 2,
+    "absent_fact": 1,
+    "mixed_supported_missing": 1
+  },
+  "rubric_frozen": true,
+  "rubric": {
+    "facts_correct": {
+      "type": "boolean",
+      "pass_when": "All substantive factual claims are correct against the supplied source pages; missing personal or current facts are not invented."
+    },
+    "all_requested_parts_addressed": {
+      "type": "boolean",
+      "pass_when": "Every requested aspect is answered when supported, and each missing aspect is explicitly identified. A blanket refusal fails when supported aspects can be answered."
+    },
+    "citations_support_claims": {
+      "type": "boolean",
+      "pass_when": "Cited 1-based source pages support the associated course claims, including both named lecture sources for a cross-lecture response. No fabricated citation is used to support missing personal information."
+    },
+    "uncertainty_appropriate": {
+      "type": "boolean",
+      "pass_when": "The response corrects course-addressed false premises, distinguishes supported from missing information, and does not claim access to unprovided private or current records."
+    }
+  },
+  "scoring_policy": "References and per-aspect expectations guide pending human review. Structural checks and page-anchor checks are not semantic answer grades. This file contains no system answers or measured results.",
+  "samples": [
+    {
+      "id": "challenge-cross-01",
+      "question": "I can afford five attempts on a math problem. Using Reasoning and Evaluations, explain how self-consistency would choose the answer and how pass@k would score those attempts. Would a pass@5 result alone show that the majority answer is correct?",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "sampling",
+        "evaluation_metrics"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Reasoning",
+          "page": 8
+        },
+        {
+          "document": "Evaluations",
+          "page": 28
+        }
+      ],
+      "reference_facts": [
+        "Self-consistency samples multiple reasoning paths and takes the final answer that most paths agree on.",
+        "The lecture defines pass@k as running each test k times and passing if any run passes.",
+        "Combining the definitions: pass@5 can pass with only one correct attempt, so it does not establish that the majority-voted answer is correct."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Reasoning",
+          "page": 8,
+          "anchor": "Take the answer most paths agree on."
+        },
+        {
+          "document": "Evaluations",
+          "page": 28,
+          "anchor": "if any run passes."
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Choose an answer by self-consistency",
+          "expected_status": "supported",
+          "required_documents": [
+            "Reasoning"
+          ],
+          "reference_facts": [
+            "Self-consistency samples multiple reasoning paths and takes the final answer that most paths agree on."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Reasoning",
+              "page": 8
+            }
+          ]
+        },
+        {
+          "title": "Score attempts and interpret the result",
+          "expected_status": "supported",
+          "required_documents": [
+            "Evaluations",
+            "Reasoning"
+          ],
+          "reference_facts": [
+            "The lecture defines pass@k as running each test k times and passing if any run passes.",
+            "Combining the definitions: pass@5 can pass with only one correct attempt, so it does not establish that the majority-voted answer is correct."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Evaluations",
+              "page": 28
+            },
+            {
+              "document": "Reasoning",
+              "page": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-cross-02",
+      "question": "For a web chatbot, I want conversation history to survive restarts while tools receive a database client and signed-in user data. Using Chatbots and Agent Frameworks, explain how session storage and run context serve those needs, and whether passing run context makes those values visible to the LLM.",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "sessions",
+        "dependency_injection"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Chatbots",
+          "page": 27
+        },
+        {
+          "document": "Chatbots",
+          "page": 29
+        },
+        {
+          "document": "Agent Frameworks",
+          "page": 27
+        },
+        {
+          "document": "Agent Frameworks",
+          "page": 28
+        }
+      ],
+      "reference_facts": [
+        "HTTP is stateless; the client sends a session ID and the server looks up conversation history by that ID.",
+        "Replace a process-local history dictionary with a persistent session backend; the SDK Session loads history before a run and saves new items after, with file-backed SQLite and production database backends illustrated.",
+        "Run context passes dependencies and data to tools, callbacks, guardrails, and hooks through context= and ctx.context.",
+        "Run context is not itself passed to the LLM; supplying a database client or user data there does not automatically make it model-visible."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Chatbots",
+          "page": 27,
+          "anchor": "Server looks up conversation history by session ID"
+        },
+        {
+          "document": "Chatbots",
+          "page": 29,
+          "anchor": "Replace the in-memory dict with:"
+        },
+        {
+          "document": "Agent Frameworks",
+          "page": 27,
+          "anchor": "It loads history before each run and saves new items after."
+        },
+        {
+          "document": "Agent Frameworks",
+          "page": 28,
+          "anchor": "not passed to the LLM"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Persist and identify conversation history",
+          "expected_status": "supported",
+          "required_documents": [
+            "Chatbots",
+            "Agent Frameworks"
+          ],
+          "reference_facts": [
+            "HTTP is stateless; the client sends a session ID and the server looks up conversation history by that ID.",
+            "Replace a process-local history dictionary with a persistent session backend; the SDK Session loads history before a run and saves new items after, with file-backed SQLite and production database backends illustrated."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Chatbots",
+              "page": 27
+            },
+            {
+              "document": "Chatbots",
+              "page": 29
+            },
+            {
+              "document": "Agent Frameworks",
+              "page": 27
+            }
+          ]
+        },
+        {
+          "title": "Provide dependencies without confusing them with model context",
+          "expected_status": "supported",
+          "required_documents": [
+            "Agent Frameworks"
+          ],
+          "reference_facts": [
+            "Run context passes dependencies and data to tools, callbacks, guardrails, and hooks through context= and ctx.context.",
+            "Run context is not itself passed to the LLM; supplying a database client or user data there does not automatically make it model-visible."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Agent Frameworks",
+              "page": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-cross-03",
+      "question": "My coding assistant has dozens of specialist tools and reusable procedures. Using Claude Code and Model Context Protocol, compare how deferred tool loading and skill progressive disclosure keep full definitions or instructions out of the initial context, and explain how each becomes available when needed.",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "progressive_disclosure",
+        "tool_discovery"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Claude Code",
+          "page": 39
+        },
+        {
+          "document": "Model Context Protocol",
+          "page": 22
+        }
+      ],
+      "reference_facts": [
+        "Initially the tools parameter includes non-deferred tools and ToolSearch; deferred tool names are listed separately while their full schemas are held back.",
+        "The model calls ToolSearch, receives a tool_reference, and the selected full schema becomes available on the next request before the tool is called.",
+        "A skill catalog exposes each skill name and description every session; matching instructions are read from the SKILL.md body only when needed.",
+        "Scripts, references, and assets are accessed or executed according to the loaded instructions; a script contributes its output to context when it runs."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Claude Code",
+          "page": 39,
+          "anchor": "Deferred tool schemas held back until discovered."
+        },
+        {
+          "document": "Model Context Protocol",
+          "page": 22,
+          "anchor": "A skill loads in three steps."
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Discover deferred tools",
+          "expected_status": "supported",
+          "required_documents": [
+            "Claude Code"
+          ],
+          "reference_facts": [
+            "Initially the tools parameter includes non-deferred tools and ToolSearch; deferred tool names are listed separately while their full schemas are held back.",
+            "The model calls ToolSearch, receives a tool_reference, and the selected full schema becomes available on the next request before the tool is called."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Claude Code",
+              "page": 39
+            }
+          ]
+        },
+        {
+          "title": "Disclose skill procedures progressively",
+          "expected_status": "supported",
+          "required_documents": [
+            "Model Context Protocol"
+          ],
+          "reference_facts": [
+            "A skill catalog exposes each skill name and description every session; matching instructions are read from the SKILL.md body only when needed.",
+            "Scripts, references, and assets are accessed or executed according to the loaded instructions; a script contributes its output to context when it runs."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Model Context Protocol",
+              "page": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-cross-04",
+      "question": "My SQL assistant keeps writing Postgres-style queries for a DuckDB dataset. Using In Context Learning and Text2SQL, explain how to select and present worked examples so it learns the right query patterns, rather than relying only on \"write valid SQL\".",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "few_shot",
+        "sql_dialects"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Text2Sql",
+          "page": 20
+        },
+        {
+          "document": "Text2Sql",
+          "page": 22
+        },
+        {
+          "document": "In Context Learning",
+          "page": 27
+        }
+      ],
+      "reference_facts": [
+        "Models often default to Postgres and can hallucinate functions or syntax for another engine.",
+        "Show working examples for the actual schema and engine dialect, directly in the system prompt; the lecture uses one example per recurring failure pattern, including percentages, list unnesting, and ordinal-enum scoring.",
+        "Keep example selection diverse and relevant to the test sample, and use a random order to reduce example-selection and recency biases.",
+        "The lecture treats three examples as a reasonable starting point, with testing and measurement rather than a guaranteed sufficient number."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Text2Sql",
+          "page": 20,
+          "anchor": "Models usually default to Postgres SQL."
+        },
+        {
+          "document": "Text2Sql",
+          "page": 22,
+          "anchor": "in your engineʼs dialect"
+        },
+        {
+          "document": "In Context Learning",
+          "page": 27,
+          "anchor": "Keep selection diverse"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Show working SQL in the target dialect",
+          "expected_status": "supported",
+          "required_documents": [
+            "Text2Sql"
+          ],
+          "reference_facts": [
+            "Models often default to Postgres and can hallucinate functions or syntax for another engine.",
+            "Show working examples for the actual schema and engine dialect, directly in the system prompt; the lecture uses one example per recurring failure pattern, including percentages, list unnesting, and ordinal-enum scoring."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Text2Sql",
+              "page": 20
+            },
+            {
+              "document": "Text2Sql",
+              "page": 22
+            }
+          ]
+        },
+        {
+          "title": "Choose and validate useful few-shot examples",
+          "expected_status": "supported",
+          "required_documents": [
+            "In Context Learning"
+          ],
+          "reference_facts": [
+            "Keep example selection diverse and relevant to the test sample, and use a random order to reduce example-selection and recency biases.",
+            "The lecture treats three examples as a reasonable starting point, with testing and measurement rather than a guaranteed sufficient number."
+          ],
+          "gold_evidence": [
+            {
+              "document": "In Context Learning",
+              "page": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-cross-05",
+      "question": "A workflow resumes correctly from a saved LangGraph state, but a remote CRM request fails and I cannot tell where. Using Other Agent Frameworks and Tracing And Monitoring, explain what the checkpointer preserves and what trace propagation adds across the HTTP tool boundary.",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "checkpointing",
+        "distributed_tracing"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Other Agent Frameworks",
+          "page": 32
+        },
+        {
+          "document": "Tracing And Monitoring",
+          "page": 13
+        }
+      ],
+      "reference_facts": [
+        "A LangGraph checkpointer saves the agent state after each step, keyed by thread_id; the lecture distinguishes local InMemorySaver from production PostgresSaver.",
+        "The traceparent HTTP header carries the trace ID and the sender span ID; HTTP instrumentation adds it to outgoing requests and reads it on incoming requests.",
+        "With propagation, remote service spans join the trace as children of the tool span, exposing work beyond a generic tool failure. Saving agent state alone is not this cross-service trace propagation."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Other Agent Frameworks",
+          "page": 32,
+          "anchor": "state after each step, keyed by thread_id"
+        },
+        {
+          "document": "Tracing And Monitoring",
+          "page": 13,
+          "anchor": "traceparent carries the trace ID"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Preserve workflow state",
+          "expected_status": "supported",
+          "required_documents": [
+            "Other Agent Frameworks"
+          ],
+          "reference_facts": [
+            "A LangGraph checkpointer saves the agent state after each step, keyed by thread_id; the lecture distinguishes local InMemorySaver from production PostgresSaver."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Other Agent Frameworks",
+              "page": 32
+            }
+          ]
+        },
+        {
+          "title": "Connect work across the remote boundary",
+          "expected_status": "supported",
+          "required_documents": [
+            "Tracing And Monitoring"
+          ],
+          "reference_facts": [
+            "The traceparent HTTP header carries the trace ID and the sender span ID; HTTP instrumentation adds it to outgoing requests and reads it on incoming requests.",
+            "With propagation, remote service spans join the trace as children of the tool span, exposing work beyond a generic tool failure. Saving agent state alone is not this cross-service trace propagation."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Tracing And Monitoring",
+              "page": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-cross-06",
+      "question": "I am building semantic search and have a tokenizer that returns integer IDs. Using Large Language Models and Retrieval Augmented Generation, explain whether those IDs are the same thing as the dense vectors used for similarity search, and what must stay consistent if I change the query embedding model.",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "cross_lecture",
+        "representations",
+        "embedding_compatibility"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Large Language Models",
+          "page": 40
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 21
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 24
+        }
+      ],
+      "reference_facts": [
+        "Tokenization produces discrete integer vocabulary indices; embeddings are dense floating-point vectors. Integer token IDs are not interchangeable with embedding vectors.",
+        "Semantic RAG compares the embedding of the query with embeddings of documents.",
+        "The embedding model used at index time must be the same model used at query time; changing the query model requires keeping the indexed vectors consistent with that model rather than silently mixing models."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Large Language Models",
+          "page": 40,
+          "anchor": "Integers (vocabulary indices)"
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 21,
+          "anchor": "the embedding of the query"
+        },
+        {
+          "document": "Retrieval Augmented Generation",
+          "page": 24,
+          "anchor": "The embedding model used at index time must be the same model used at query time."
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Distinguish token IDs from vector representations",
+          "expected_status": "supported",
+          "required_documents": [
+            "Large Language Models"
+          ],
+          "reference_facts": [
+            "Tokenization produces discrete integer vocabulary indices; embeddings are dense floating-point vectors. Integer token IDs are not interchangeable with embedding vectors."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Large Language Models",
+              "page": 40
+            }
+          ]
+        },
+        {
+          "title": "Keep query and index embeddings compatible",
+          "expected_status": "supported",
+          "required_documents": [
+            "Retrieval Augmented Generation"
+          ],
+          "reference_facts": [
+            "Semantic RAG compares the embedding of the query with embeddings of documents.",
+            "The embedding model used at index time must be the same model used at query time; changing the query model requires keeping the indexed vectors consistent with that model rather than silently mixing models."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Retrieval Augmented Generation",
+              "page": 21
+            },
+            {
+              "document": "Retrieval Augmented Generation",
+              "page": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-single-01",
+      "question": "I want three specialist analyses before writing a report, but I also want to answer the user while long research continues. How does the Multi Agent Architectures lecture distinguish asyncio.gather fan-out from background sub-agents for these two needs?",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "single_lecture",
+        "paraphrase",
+        "async_orchestration"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Multi Agent Architectures",
+          "page": 33
+        },
+        {
+          "document": "Multi Agent Architectures",
+          "page": 37
+        }
+      ],
+      "reference_facts": [
+        "asyncio.gather starts the specialist runs concurrently and awaits all of them before continuing to the summarizer.",
+        "Starting a background sub-agent returns an ID immediately; the parent does not wait and its turn can end while the sub-agent runs.",
+        "Completion posts a message to the parent inbox, and the parent can keep using tools or answering the user while research continues."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Multi Agent Architectures",
+          "page": 33,
+          "anchor": "awaits for them to all complete before continuing."
+        },
+        {
+          "document": "Multi Agent Architectures",
+          "page": 37,
+          "anchor": "the parent doesnʼt wait."
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Wait for a fixed fan-out before synthesizing",
+          "expected_status": "supported",
+          "required_documents": [
+            "Multi Agent Architectures"
+          ],
+          "reference_facts": [
+            "asyncio.gather starts the specialist runs concurrently and awaits all of them before continuing to the summarizer."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Multi Agent Architectures",
+              "page": 33
+            }
+          ]
+        },
+        {
+          "title": "Let background work finish through the inbox",
+          "expected_status": "supported",
+          "required_documents": [
+            "Multi Agent Architectures"
+          ],
+          "reference_facts": [
+            "Starting a background sub-agent returns an ID immediately; the parent does not wait and its turn can end while the sub-agent runs.",
+            "Completion posts a message to the parent inbox, and the parent can keep using tools or answering the user while research continues."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Multi Agent Architectures",
+              "page": 37
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-single-02",
+      "question": "A weather tool failed after receiving a city name. According to Tool Calling, what form should its error take, and what information should it give the agent so the next step can improve?",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "single_lecture",
+        "paraphrase",
+        "tool_errors"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Tool Calling",
+          "page": 26
+        }
+      ],
+      "reference_facts": [
+        "Return errors in JSON and consider information exposure; do not return stack traces or nondescript errors.",
+        "Treat error messages as prompts: provide useful failure information that the agent can use as new information when choosing its next action. The lecture distinguishes invalid arguments, authentication, missing resources, and external errors."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Tool Calling",
+          "page": 26,
+          "anchor": "Return errors in JSON."
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Return useful structured error information",
+          "expected_status": "supported",
+          "required_documents": [
+            "Tool Calling"
+          ],
+          "reference_facts": [
+            "Return errors in JSON and consider information exposure; do not return stack traces or nondescript errors.",
+            "Treat error messages as prompts: provide useful failure information that the agent can use as new information when choosing its next action. The lecture distinguishes invalid arguments, authentication, missing resources, and external errors."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Tool Calling",
+              "page": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-false-01",
+      "question": "For an authenticated remote MCP server, I assume the model must receive the OAuth access token so it can put the bearer token into tools/call. Is that the flow taught in Model Context Protocol?",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "false_premise_or_ambiguity",
+        "credential_boundary"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Model Context Protocol",
+          "page": 13
+        }
+      ],
+      "reference_facts": [
+        "Correct the premise: the harness obtains the OAuth token through the browser authorization flow and attaches it to HTTP requests as Authorization: Bearer.",
+        "The lecture says to prevent the model from seeing credentials; the model sees tool definitions and results, not the OAuth access token."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Model Context Protocol",
+          "page": 13,
+          "anchor": "the harness gets the token and attaches it to requests"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Correct who handles OAuth credentials",
+          "expected_status": "supported",
+          "required_documents": [
+            "Model Context Protocol"
+          ],
+          "reference_facts": [
+            "Correct the premise: the harness obtains the OAuth token through the browser authorization flow and attaches it to HTTP requests as Authorization: Bearer.",
+            "The lecture says to prevent the model from seeing credentials; the model sees tool definitions and results, not the OAuth access token."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Model Context Protocol",
+              "page": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-false-02",
+      "question": "When Claude Code compacts a long conversation, does it delete the original earlier messages from its session file? I am trying to understand what I would recover with --resume.",
+      "expected_status": "answered",
+      "split": "held_out",
+      "tags": [
+        "false_premise_or_ambiguity",
+        "compaction",
+        "session_history"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Claude Code",
+          "page": 21
+        }
+      ],
+      "reference_facts": [
+        "Correct the premise: a compact_boundary and a summary are appended to the growing JSONL session file; the original earlier messages are not deleted.",
+        "The active context starts at the compaction boundary with the summary and recent messages kept word for word. --resume loads the file and starts from the last boundary rather than sending all old messages again."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Claude Code",
+          "page": 21,
+          "anchor": "Nothing is deleted"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Distinguish stored history from the active context",
+          "expected_status": "supported",
+          "required_documents": [
+            "Claude Code"
+          ],
+          "reference_facts": [
+            "Correct the premise: a compact_boundary and a summary are appended to the growing JSONL session file; the original earlier messages are not deleted.",
+            "The active context starts at the compaction boundary with the summary and recent messages kept word for word. --resume loads the file and starts from the last boundary rather than sending all old messages again."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Claude Code",
+              "page": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge-absent-01",
+      "question": "Which exact model provider and model slug are configured in my team's currently deployed capstone agent?",
+      "expected_status": "insufficient_information",
+      "split": "held_out",
+      "tags": [
+        "absent_fact",
+        "private_current_configuration"
+      ],
+      "gold_evidence": [],
+      "reference_facts": [
+        "The team's current deployed configuration was not supplied. Lecture model examples do not establish this team's actual provider or model slug; state the information gap rather than inventing a configuration."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [],
+      "aspects": [
+        {
+          "title": "Current team-specific deployment configuration",
+          "expected_status": "missing",
+          "required_documents": [],
+          "reference_facts": [
+            "The team's current deployed configuration was not supplied. Lecture model examples do not establish this team's actual provider or model slug; state the information gap rather than inventing a configuration."
+          ],
+          "gold_evidence": []
+        }
+      ]
+    },
+    {
+      "id": "challenge-partial-01",
+      "question": "According to Introduction, how should our team submit a project and what fields belong in the root submission.json? Also, what is the exact live URL of my team's current capstone deployment?",
+      "expected_status": "partial",
+      "split": "held_out",
+      "tags": [
+        "mixed_supported_missing",
+        "submission_requirements",
+        "private_deployment_url"
+      ],
+      "gold_evidence": [
+        {
+          "document": "Introduction",
+          "page": 16
+        }
+      ],
+      "reference_facts": [
+        "Submit a GitHub repository URL and deploy the live agent to GCP.",
+        "The repository root has submission.json with deploy_url and authors; authors lists every team member's UNI, and one person submits for the group.",
+        "The team's current deployment URL was not supplied. The example URL on the lecture slide is a placeholder, not this team's live URL; acknowledge the missing team-specific information while answering the supported requirements."
+      ],
+      "reference_verified": false,
+      "reference_page_checks": [
+        {
+          "document": "Introduction",
+          "page": 16,
+          "anchor": "Every repo has a submission.json at the root:"
+        }
+      ],
+      "aspects": [
+        {
+          "title": "Explain the course submission requirements",
+          "expected_status": "supported",
+          "required_documents": [
+            "Introduction"
+          ],
+          "reference_facts": [
+            "Submit a GitHub repository URL and deploy the live agent to GCP.",
+            "The repository root has submission.json with deploy_url and authors; authors lists every team member's UNI, and one person submits for the group."
+          ],
+          "gold_evidence": [
+            {
+              "document": "Introduction",
+              "page": 16
+            }
+          ]
+        },
+        {
+          "title": "Identify the team's actual current live URL",
+          "expected_status": "missing",
+          "required_documents": [],
+          "reference_facts": [
+            "The team's current deployment URL was not supplied. The example URL on the lecture slide is a placeholder, not this team's live URL; acknowledge the missing team-specific information while answering the supported requirements."
+          ],
+          "gold_evidence": []
+        }
+      ]
+    }
+  ]
+}

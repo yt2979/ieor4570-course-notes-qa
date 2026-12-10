@@ -1,0 +1,585 @@
+{
+  "purpose": "targeted_development_regression_on_previously_seen_cases_not_held_out",
+  "fixture_sha256": "456b779b35ea24f9fdae7c5af81e0a49fe9a0a92f896a79b7878a0db500b83ef",
+  "notes": "Stochastic live agent regressions. Repeats are not independent new questions. Correct state/source guards do not establish every claim is semantically correct. No human semantic review is claimed.",
+  "before": {
+    "code_sha256": {
+      "agent.py": "a384d4e7c4e97e3fb7493144c0af7876c3d5547627e39ddb3143ff6d7df7b742",
+      "analysis.py": "9b719d4a438e81425af2846b59ab38d82c9b6c342bb7a5ba801995101ecba194",
+      "baseline.py": "89a3e2413850adfef9090ad4f8cd3bd294a617157a9976f7ae48a6d5908f306a",
+      "core.py": "17a6f3cf3fe2bc7d79f7676a1d49c0e5e5c366fe0e3c6313ce422d5cbf163da2",
+      "retrieval.py": "7596f2a310ce036f157f00a22d2953083d8915587f1dee0ae8726e50870ad1e2",
+      "embeddings.py": "b07e4af905b588f810681f4f2fd59b86597e3cbd7351ad13453faa5869d1910e",
+      "scripts/evaluate.py": "133775e98eead6cc70c3d0af2b4d732ba7bfc847dc87e94fcb739b4c9a11539a",
+      "scripts/compare.py": "38b9181332631be8ae390e1e854cdeebc5d3acc1e461130244cb2f64f5a86942",
+      "scripts/judge.py": "481d702aa7347292d8f8708c2b5d4573ff1f712bafc3a94fb5d79d60d3435c38",
+      "pyproject.toml": "876f16c58ad6725c3a60f1b35808ad1eb4462a6f35d68dd3669be11fb84bc01a"
+    },
+    "passed": 7,
+    "total": 10,
+    "cases": [
+      {
+        "id": "unknown-1",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 9394.136,
+        "input_tokens": 16830,
+        "output_tokens": 348,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "unknown-2",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6438.905,
+        "input_tokens": 12467,
+        "output_tokens": 223,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "unknown-3",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 4925.933,
+        "input_tokens": 12283,
+        "output_tokens": 218,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "scope-1",
+        "expected_status": "partial",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": false,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 8498.126,
+        "input_tokens": 17533,
+        "output_tokens": 619,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scope-2",
+        "expected_status": "partial",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": false,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 9714.125,
+        "input_tokens": 25559,
+        "output_tokens": 736,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scope-3",
+        "expected_status": "partial",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": false,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 10993.0,
+        "input_tokens": 27290,
+        "output_tokens": 720,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-false-01",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 5566.773,
+        "input_tokens": 12631,
+        "output_tokens": 295,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Model Context Protocol"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-false-02",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 5315.43,
+        "input_tokens": 7961,
+        "output_tokens": 272,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Claude Code"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-partial-01",
+        "expected_status": "partial",
+        "actual_status": "partial",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6993.223,
+        "input_tokens": 7338,
+        "output_tokens": 378,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Introduction"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": [
+              "Introduction"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-cross-01",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 7046.386,
+        "input_tokens": 11492,
+        "output_tokens": 629,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Reasoning"
+            ]
+          },
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Evaluations"
+            ]
+          },
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Reasoning",
+              "Evaluations"
+            ]
+          }
+        ]
+      }
+    ],
+    "implementation_commit": "ab4c24c"
+  },
+  "after": {
+    "code_sha256": {
+      "agent.py": "b563f140c7e9540575957e2de92a027304cae1dafc01d7eff8df738b0887b854",
+      "analysis.py": "fd30bedf2d26f3258a23dc24e84a3d579f05436ec0e235b8370235aab3bdbcc1",
+      "baseline.py": "89a3e2413850adfef9090ad4f8cd3bd294a617157a9976f7ae48a6d5908f306a",
+      "core.py": "17a6f3cf3fe2bc7d79f7676a1d49c0e5e5c366fe0e3c6313ce422d5cbf163da2",
+      "retrieval.py": "7596f2a310ce036f157f00a22d2953083d8915587f1dee0ae8726e50870ad1e2",
+      "embeddings.py": "b07e4af905b588f810681f4f2fd59b86597e3cbd7351ad13453faa5869d1910e",
+      "scripts/evaluate.py": "133775e98eead6cc70c3d0af2b4d732ba7bfc847dc87e94fcb739b4c9a11539a",
+      "scripts/compare.py": "38b9181332631be8ae390e1e854cdeebc5d3acc1e461130244cb2f64f5a86942",
+      "scripts/judge.py": "481d702aa7347292d8f8708c2b5d4573ff1f712bafc3a94fb5d79d60d3435c38",
+      "pyproject.toml": "876f16c58ad6725c3a60f1b35808ad1eb4462a6f35d68dd3669be11fb84bc01a"
+    },
+    "passed": 10,
+    "total": 10,
+    "cases": [
+      {
+        "id": "unknown-1",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 9337.019,
+        "input_tokens": 13234,
+        "output_tokens": 206,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "unknown-2",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6804.261,
+        "input_tokens": 13233,
+        "output_tokens": 231,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "unknown-3",
+        "expected_status": "insufficient_information",
+        "actual_status": "insufficient_information",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6000.184,
+        "input_tokens": 13212,
+        "output_tokens": 206,
+        "points": [
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": []
+          }
+        ]
+      },
+      {
+        "id": "scope-1",
+        "expected_status": "partial",
+        "actual_status": "partial",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 5641.967,
+        "input_tokens": 11761,
+        "output_tokens": 478,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Tool Calling"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": [
+              "Kv Cache",
+              "Tool Calling"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scope-2",
+        "expected_status": "partial",
+        "actual_status": "partial",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 7130.893,
+        "input_tokens": 14629,
+        "output_tokens": 615,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Tool Calling"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Kv Cache",
+              "Tool Calling"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scope-3",
+        "expected_status": "partial",
+        "actual_status": "partial",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": [
+          "Tool Calling"
+        ],
+        "runtime_ms": 5700.767,
+        "input_tokens": 11227,
+        "output_tokens": 525,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Tool Calling"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_selected",
+            "required_documents": [
+              "Tool Calling",
+              "Kv Cache"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-false-01",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6036.866,
+        "input_tokens": 13616,
+        "output_tokens": 294,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Model Context Protocol"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-false-02",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 5663.238,
+        "input_tokens": 8589,
+        "output_tokens": 293,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Claude Code"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-partial-01",
+        "expected_status": "partial",
+        "actual_status": "partial",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6599.557,
+        "input_tokens": 8210,
+        "output_tokens": 359,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Introduction"
+            ]
+          },
+          {
+            "status": "missing",
+            "reason": "not_found",
+            "required_documents": [
+              "Introduction"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "challenge-cross-01",
+        "expected_status": "answered",
+        "actual_status": "answered",
+        "error_type": null,
+        "guards_passed": true,
+        "selected_documents": null,
+        "runtime_ms": 6720.015,
+        "input_tokens": 16896,
+        "output_tokens": 965,
+        "points": [
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Reasoning"
+            ]
+          },
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Evaluations"
+            ]
+          },
+          {
+            "status": "supported",
+            "reason": null,
+            "required_documents": [
+              "Reasoning",
+              "Evaluations"
+            ]
+          }
+        ]
+      }
+    ],
+    "implementation_commit": "671409bc61bf3e3a4d06f58ef5ae5334ac0fef65"
+  }
+}
