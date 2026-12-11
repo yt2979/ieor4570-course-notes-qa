@@ -231,6 +231,7 @@ def run_agent(question,corpus,documents=None,completion=None):
  retrieved={};read_evidence={};handles={};source_handles={};quotes={};unread_scoped_searches={}
  trace=[];usage={'input_tokens':0,'output_tokens':0,'cached_input_tokens':0}
  plan=None;searches=0;scope_fallback=None;preserved_points={};run_id=uuid.uuid4().hex;start=time.monotonic();last_reply=None
+ scope_recheck_quotes=None
  comparison_attempted=False
  model_calls=0;model_retries=0
  def unavailable(error=None):return AgentUnavailable(trace,usage,run_id,{'last_assistant_message':last_reply},corpus.manifest.get('corpus_version','unversioned'),model_calls,model_error=error)
@@ -283,6 +284,43 @@ def run_agent(question,corpus,documents=None,completion=None):
   handle=source_handles[source]
   return {**passage,'id':handle,'quote_options':[{**option,'id':f'{handle}:{option["quote_index"]}'} for option in options]}
 
+ def read_for_recovery(source):
+  handle=source_handles[source]
+  started=time.monotonic()
+  try:
+   passage=read_source(handle)
+   result={**passage,'canonical_source_id':source}
+  except (ValueError,KeyError,OSError):
+   passage=None
+   result={'error':'Could not read the retrieved lecture page.'}
+  trace.append({'name':'read_passage','args':{'source_id':handle},'result':result,
+                'elapsed_ms':round((time.monotonic()-started)*1000,1)})
+  return passage
+
+ def read_for_scope_recheck(answer):
+  extra_reads=min(2,MAX_TOOLS-len(trace)-3)
+  if not numbered_sources or extra_reads<=0:return [],None
+  missing={point['aspect_id'] for point in answer['points'] if point['status']=='missing'}
+  required=[set(aspect['required_documents'])&selected for aspect in plan['aspects']
+            if aspect['id'] in missing and not aspect.get('fixed_scope_documents')]
+  if not required:return [],None
+  documents=set().union(*required)
+  already_read={passage['document'] for source,passage in read_evidence.items() if quotes[source]}
+  first,second=[],[]
+  for doc in sorted(documents-already_read):
+   candidates=sorted((p for p in retrieved.values() if p['document']==doc and p['id'] not in read_evidence),
+                     key=lambda p:p.get('score',0),reverse=True)
+   first.extend(candidates[:1])
+   second.extend(candidates[1:2])
+  readings=[]
+  for page in [*first,*second][:extra_reads]:
+   passage=read_for_recovery(page['id'])
+   if passage:readings.append(passage)
+  choices=None
+  if readings and all(required):
+   choices={source:options for source,options in quotes.items() if read_evidence[source]['document'] in documents}
+  return readings,choices
+
  def repair_comparison(points, answer):
   nonlocal comparison_attempted
   if (comparison_attempted or excluded_named or len(named)<2 or len(trace)>=MAX_TOOLS-1 or
@@ -314,17 +352,8 @@ def run_agent(question,corpus,documents=None,completion=None):
    if not extra_reads:break
    unread=[p for p in retrieved.values() if p['document']==doc and p['id'] not in read_evidence]
    if not unread:continue
-   source=max(unread,key=lambda p:p.get('score',0))['id']
-   handle=source_handles[source]
    extra_reads-=1
-   step=time.monotonic()
-   try:
-    passage=read_source(handle)
-    result={**passage,'canonical_source_id':source}
-   except (ValueError,KeyError,OSError):
-    result={'error':'Could not read the retrieved lecture page.'}
-   trace.append({'name':'read_passage','args':{'source_id':handle},
-                 'result':result,'elapsed_ms':round((time.monotonic()-step)*1000,1)})
+   read_for_recovery(max(unread,key=lambda p:p.get('score',0))['id'])
 
   sources=[]
   for doc in sorted(needed):
@@ -434,7 +463,8 @@ def run_agent(question,corpus,documents=None,completion=None):
  while model_calls<MAX_ROUNDS:
   rechecking=scope_fallback is not None
   try:
-   menu=evidence_tools(plan,searches,handles,quotes,len(trace),excluded_documents=excluded_named,
+   menu_quotes=scope_recheck_quotes if rechecking and scope_recheck_quotes is not None else quotes
+   menu=evidence_tools(plan,searches,handles,menu_quotes,len(trace),excluded_documents=excluded_named,
                        numbered_parts=numbered_sources)
    if rechecking:menu=[item for item in menu if item['function']['name']=='submit_analysis']
    message=generate(messages,menu);last_reply=message.model_dump();messages.append(last_reply)
@@ -454,15 +484,18 @@ def run_agent(question,corpus,documents=None,completion=None):
   if len(trace)>=MAX_TOOLS-2 or len(trace)+len(calls)>MAX_TOOLS:
    calls=sorted(calls,key=lambda call:call.function.name!='submit_analysis')
   for call in calls:
+   if scope_fallback is not None and not rechecking:
+    # Acknowledge the remaining batch without spending the recheck's reserved slots.
+    messages.append({'role':'tool','tool_call_id':call.id,'content':json.dumps({'error':'A scope recheck is pending.'})})
+    continue
    if len(trace)>=MAX_TOOLS or time.monotonic()-start>=RUN_SECONDS:
     if scope_fallback is not None:return completed(scope_fallback)
     raise unavailable()
-   args={};scope_rejections={};tool_start=time.monotonic();name=call.function.name
+   args={};scope_rejections={};scope_readings=[];tool_start=time.monotonic();name=call.function.name
    try:
     args=json.loads(call.function.arguments)
     if not isinstance(args,dict):raise ValueError('Tool arguments must be a JSON object.')
     if rechecking and name!='submit_analysis':raise ValueError('Use the already-read evidence for the scope recheck.')
-    if scope_fallback is not None and not rechecking:raise ValueError('A scope recheck is pending.')
     if name=='plan_question':
      if plan is not None:raise ValueError('The planned aspects are fixed. Account for every planned aspect in submit_analysis.')
      plan=make_plan(args.get('aspects'),available,named,numbered_sources=numbered_sources)
@@ -512,7 +545,9 @@ def run_agent(question,corpus,documents=None,completion=None):
       scope_fallback=answer
       supported_ids={p['aspect_id'] for p in answer['points'] if p['status']=='supported'}
       preserved_points={p['aspect_id']:p for p in points if p['aspect_id'] in supported_ids}
+      scope_readings,scope_recheck_quotes=read_for_scope_recheck(answer)
       raise ValueError('Recheck the unresolved parts using the original user question and your read sources. Keep the already supported parts. '
+                       'Use any newly read pages from the required selected lectures for independent parts. '
                        'For independent parts fully supported by selected evidence, submit them with citations and use '
                        'unneeded_excluded_documents to drop mistaken dependencies. Keep genuine gaps as missing/not_selected.')
      result={'status':answer['status'],'validated_citations':len(answer['citations']),'coverage':answer['coverage']}
@@ -524,7 +559,9 @@ def run_agent(question,corpus,documents=None,completion=None):
     result={'error':str(exc)[:700] or 'Invalid tool arguments.'}
     if name=='submit_analysis':
      if scope_rejections:result['rejected_scope_corrections']=scope_rejections
-     result['quote_ids']=list(quote_choices(handles,quotes))
+     if scope_readings:result['newly_read_sources']=scope_readings
+     selectable=scope_recheck_quotes if scope_recheck_quotes is not None else quotes
+     result['quote_ids']=list(quote_choices(handles,selectable))
    except Exception as exc:
     failure={'error':'The source service is unavailable. This is not a missing-evidence answer.'}
     details=service_error_details(exc)
@@ -536,7 +573,7 @@ def run_agent(question,corpus,documents=None,completion=None):
    elif name=='read_passage' and isinstance(result,dict) and 'id' in result:trace_result={**result,'canonical_source_id':handles[result['id']]}
    trace.append({'name':name,'args':args,'result':trace_result,'elapsed_ms':round((time.monotonic()-tool_start)*1000,1)})
    messages.append({'role':'tool','tool_call_id':call.id,'content':json.dumps(result,ensure_ascii=False)})
-   if len(trace)==MAX_TOOLS-2:
+   if len(trace)==MAX_TOOLS-2 and scope_fallback is None:
     messages.append({'role':'user','content':'Two tool calls remain. Submit all planned aspects now; mark unresolved evidence gaps explicitly rather than omitting a part.'})
   if rechecking:return completed(scope_fallback)
  if scope_fallback is not None:return completed(scope_fallback)

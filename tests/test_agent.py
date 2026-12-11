@@ -173,6 +173,32 @@ def test_scope_review_can_recover_an_independent_draft_without_a_scope_correctio
     assert [citation['document'] for citation in result['citations']] == ['Tool Calling']
 
 
+@pytest.mark.parametrize('batched', [False, True])
+def test_scope_recheck_reads_an_already_retrieved_required_page(restricted_cross_lecture, monkeypatch, batched):
+    import agent
+
+    case = restricted_cross_lecture
+    before = [*case.setup[:2], response('search_materials', {'query': 'reference answer', 'documents': ['Evaluations']}),
+              response('read_passage', {'source_id': 'S2'})]
+    wrong = {**case.supported, 'citations': ['S2:1']}
+    first = response('submit_analysis', {'points': [wrong, *case.gaps[1:]]})
+    if batched:
+        monkeypatch.setattr(agent, 'MAX_TOOLS', len(before) + 4)
+        message = first.choices[0].message
+        sibling = S(id='sibling', function=S(name='read_passage', arguments='{"source_id":"S2"}'))
+        payload = message.model_dump()
+        payload['tool_calls'].append({'id': sibling.id, 'type': 'function', 'function': vars(sibling.function)})
+        message.tool_calls.append(sibling)
+        message.model_dump = lambda: payload
+    result = case.run([case.supported, *case.gaps[1:]], before=[*before, first])
+
+    assert [point['reason'] for point in result['points']] == [None, 'not_selected', 'not_selected']
+    assert [citation['document'] for citation in result['citations']] == ['Tool Calling']
+    reads = [step for step in result['trace'] if step['name'] == 'read_passage']
+    assert [step['result']['document'] for step in reads] == ['Evaluations', 'Tool Calling']
+    assert len(result['trace']) <= agent.MAX_TOOLS
+
+
 @pytest.mark.parametrize('invalid_scope', ['selected_lecture', 'last_mention'])
 def test_scope_correction_preserves_selected_and_named_requirements(restricted_cross_lecture, invalid_scope):
     case = restricted_cross_lecture
