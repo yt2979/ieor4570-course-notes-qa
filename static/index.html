@@ -27,16 +27,19 @@ $('form').addEventListener('submit',async event=>{
   if(!r.ok){const detail=data.detail;const message=typeof detail==='string'?detail:detail?.message||'The request could not finish. Please try again.';if(detail?.trace?.length)renderTrace(detail.trace);throw Error(message)}
   const output=$('output');
   output.append(el('div',data.status==='answered'?'Answer with point-by-point sources':data.status==='partial'?'Partial answer · evidence gaps remain':'Not established by the available evidence','sectionlabel'));
-  if(Array.isArray(data.points)&&data.points.length)renderPoints(data,output);else output.append(el('div',data.answer,'answer'));
-  const sourcePages=renderSources(data.citations,output);renderTrace(data.trace);
+  renderPoints(data,output);
+  renderSources(data.citations,output);renderTrace(data.trace);
   output.append(el('div',`${data.elapsed_seconds}s · ${data.usage.input_tokens.toLocaleString()} input tokens · ${data.usage.output_tokens.toLocaleString()} output tokens · ${data.model.replace('vertex_ai/','')} · run ${data.run_id?.slice(0,8)||''}`,'meta'));
-  $('status').textContent=data.coverage?`${data.coverage.supported}/${data.coverage.parts} analysis points have sources · ${data.coverage.missing} evidence gap(s).`:data.status==='answered'?`${sourcePages} lecture page(s) referenced.`:'The agent did not find enough evidence to answer.';
+  const {supported,parts,missing}=data.coverage;
+  $('status').textContent=`${supported}/${parts} analysis points have sources · ${missing} evidence gap(s).`;
  }catch(error){$('status').className='status error';$('status').textContent=error.name==='TimeoutError'?'The request timed out. Try a shorter question.':error.message}
  finally{busy=false;$('ask').disabled=false}
 });
 function renderPoints(data,output){
  const coverage=data.coverage;
- if(coverage){const overview=el('div',`${coverage.parts} analysis points · ${coverage.supported} with sources · ${coverage.missing} unresolved`,'coverage');overview.title='These checks account for the declared question breakdown; they are not a factual-accuracy score.';output.append(overview)}
+ const overview=el('div',`${coverage.parts} analysis points · ${coverage.supported} with sources · ${coverage.missing} unresolved`,'coverage');
+ overview.title='These checks account for the declared question breakdown; they are not a factual-accuracy score.';
+ output.append(overview);
  data.points.forEach((point,index)=>{
   const section=el('section',undefined,`point${point.status==='missing'?' missing':''}`);
   const title=el('h2',`${index+1}. ${point.title}`);
@@ -44,7 +47,7 @@ function renderPoints(data,output){
   title.append(el('span',point.status==='supported'?'Sources attached':reason,'point-state'));
   section.append(title,el('div',point.text,'answer'));
   const links=el('div',undefined,'point-links'),seen=new Set();
-  for(const citationIndex of point.citation_indices||[]){
+  for(const citationIndex of point.citation_indices){
    const source=data.citations[citationIndex-1];if(!source)continue;
    const key=source.pdf_url;if(seen.has(key))continue;seen.add(key);
    const link=el('a',`[${source.reference_number}] ${source.filename} · p. ${source.page}`);link.href=source.pdf_url;link.target='_blank';link.rel='noopener';links.append(link);
@@ -59,12 +62,11 @@ function renderSources(citations,output){
   if(!pages.has(key))pages.set(key,{...citation,quotes:new Set()});
   pages.get(key).quotes.add(citation.quote);
  }
- if(!pages.size)return 0;
+ if(!pages.size)return;
  output.append(el('div','Lecture references · open the original slide','sectionlabel'));
- let index=0;
  for(const source of pages.values()){
   const card=el('section',undefined,'source');
-  const link=el('a',`[${source.reference_number||++index}] ${source.document} · slide ${source.page}`,'source-link');
+  const link=el('a',`[${source.reference_number}] ${source.document} · slide ${source.page}`,'source-link');
   link.href=source.pdf_url;link.target='_blank';link.rel='noopener';
   link.setAttribute('aria-label',`${source.filename}, page ${source.page}, open original PDF`);
   card.append(link,el('div',`${source.filename} · PDF page ${source.page}`,'filename'));
@@ -72,7 +74,6 @@ function renderSources(citations,output){
   for(const quote of source.quotes)evidence.append(el('blockquote',quote));
   card.append(evidence);output.append(card);
  }
- return pages.size;
 }
 function renderTrace(trace){const details=el('details',undefined,'trace');details.append(el('summary',`See how the agent checked this · ${trace.length} tool call(s)`));for(const entry of trace){details.append(el('div',entry.name,'sectionlabel'),el('pre',JSON.stringify({arguments:entry.args,result:entry.result},null,2)))}$('output').append(details)}load();
 </script></body></html>

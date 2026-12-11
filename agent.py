@@ -395,7 +395,7 @@ def run_agent(question,corpus,documents=None,completion=None):
     answer=validate_submission(checked)
   # Recheck coverage for the approved set too. All named lectures must still be accounted for.
   for aspect_id in sorted(candidates,key=lambda value:(value not in preserved_points,value)):
-   if aspect_id not in candidates or aspect_id not in approved:continue
+   if aspect_id not in approved:continue
    index=candidates[aspect_id]
    candidate=checked.copy();candidate[index]=points[index]
    try:
