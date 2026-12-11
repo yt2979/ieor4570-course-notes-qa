@@ -396,6 +396,17 @@ def test_repair_keeps_the_valid_sibling_if_the_original_submission_was_invalid(f
     assert result['points'][2]['citation_indices'] == []
 
 
+@pytest.mark.parametrize('bad_citation', ['S999:1', 'S2:99', {'source_id': 'S2', 'quote_index': 99}])
+def test_comparison_repairs_invalid_citation_without_resubmitting(full_comparison, bad_citation):
+    c = full_comparison
+    bad_point = {**c.omitted[0], 'citations': [bad_citation]}
+    result = c.run([[c.tools, bad_point, c.omitted[1]]], c.recovery)
+
+    assert result['coverage']['supported'] == 3
+    assert result['points'][0]['text'] == c.tools['text']
+    assert result['trace'][-2]['result']['completed_aspects'] == ['P2', 'P3']
+
+
 @pytest.mark.parametrize('recovered', [{}, RuntimeError('upstream did not complete'), S(choices=[])])
 def test_comparison_repair_retains_validated_answer_when_no_more_evidence(full_comparison, recovered):
     c = full_comparison
@@ -634,7 +645,7 @@ def test_repeated_scoped_searches_without_reading_prompt_broader_exploration():
 
 
 def test_model_tool_menu_prevents_citing_previews_before_reading():
- replies=iter([plan_call(),response('search_materials',{'query':'parameter schema'}),response('read_passage',{'source_id':'S1'}),final_call()])
+ replies=iter([plan_call(),response('search_materials',{'query':'parameter schema'}),response('read_passage',{'source_id':'S1'}),final_call(citations=['S1:1'])])
  menus=[]
  def complete(**kwargs):
   menus.append(kwargs['tools'])
@@ -644,16 +655,21 @@ def test_model_tool_menu_prevents_citing_previews_before_reading():
  assert names(menus[0])==['plan_question']
  assert names(menus[1])==['search_materials']
  assert names(menus[2])==['search_materials','read_passage']
+ assert menus[2][1]['function']['parameters']['properties']['source_id']['enum']==['S1']
  assert names(menus[3])==['search_materials','read_passage','submit_analysis']
  submit=menus[3][-1]['function']['parameters']['properties']['points']['items']
- assert submit['properties']['citations']['items']['properties']['source_id']['enum']==['S1']
+ assert submit['properties']['citations']['items']['enum']==['S1:1']
+ assert result['trace'][2]['result']['quote_options'][0]['id']=='S1:1'
+ assert result['citations'][0]['source_id']=='canonical:long-hash:p1'
  assert result['status']=='answered'
 
 
 def test_tool_menu_reserves_last_call_for_submission_and_reads_after_two_searches():
  from agent import evidence_tools
  names=lambda menu:[item['function']['name'] for item in menu]
- assert names(evidence_tools({},2,{'S1':'one'},{},tool_count=3))==['read_passage']
+ forced_read=evidence_tools({},2,{'S1':'one','S2':'two'},{},tool_count=3)
+ assert names(forced_read)==['read_passage']
+ assert forced_read[0]['function']['parameters']['properties']['source_id']['enum']==['S1','S2']
  assert names(evidence_tools({},3,{'S1':'one'},{'one':[]},tool_count=MAX_TOOLS-2))==['read_passage','submit_analysis']
  assert names(evidence_tools({},3,{'S1':'one'},{'one':[]},tool_count=MAX_TOOLS-1))==['submit_analysis']
 

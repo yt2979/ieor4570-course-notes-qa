@@ -8,7 +8,7 @@ Break substantive multi-part questions into concise requested aspects. A support
 For a question connecting several concepts, separate the component explanations and their connection or recommendation into checkable aspects. Do not hide a missing side of a comparison inside one broad point with sources for only the other side.
 Account for globally named lectures across the union of aspects. A component explanation normally requires its own lecture; require multiple lectures only for an aspect actually connecting their ideas. An excluded lecture does not block an independent component supported by a selected lecture. Keep such supported components and mark only dependent components missing.
 Status describes availability of the requested answer, not availability of related background. If your explanation says the requested value cannot be determined from the evidence, that point is missing, with a reason and no citations. Do not label it supported by citing background about the project or topic. A negative fact directly established by a source can still be supported when it answers the question itself.
-Choose source IDs and quote_index values from the read evidence. The server checks provenance, quote membership, and declared plan coverage; these mechanical checks do not prove semantic correctness or completeness. Use clear plain text, concise substantive explanations, and no Markdown headings, bold markers or code fences. A simple question usually needs one point; comparisons may need two to four. Service failures are errors, not proof that information is unavailable.'''
+Choose supporting quotations from the read evidence. The server checks provenance, quote membership, and declared plan coverage; these mechanical checks do not prove semantic correctness or completeness. Use clear plain text, concise substantive explanations, and no Markdown headings, bold markers or code fences. A simple question usually needs one point; comparisons may need two to four. Service failures are errors, not proof that information is unavailable.'''
 
 CITATION_SCHEMA={'type':'object','properties':{'source_id':{'type':'string'},'quote_index':{'type':'integer','minimum':1}},'required':['source_id','quote_index']}
 ASPECT_SCHEMA={'type':'object','properties':{
@@ -107,9 +107,19 @@ def quote_options(text):
  return spans
 
 
+class CitationSelectionError(ValueError):
+    """A point uses a citation that cannot be resolved against its evidence."""
+
+
+def quote_choices(handles, quotes):
+ return {f'{handle}:{option["quote_index"]}':{'source_id':source,'quote':option['text']}
+         for handle,source in handles.items() for option in quotes.get(source,())}
+
+
 def resolve_points(points,handles,quotes):
  if not isinstance(points,list) or not 1<=len(points)<=4:
   raise ValueError('Submit one to four point objects.')
+ choices=quote_choices(handles,quotes)
  resolved=[]
  for point in points:
   if not isinstance(point,dict):raise ValueError('Each point must be an object.')
@@ -117,18 +127,22 @@ def resolve_points(points,handles,quotes):
   if not isinstance(citations,list) or len(citations)>3:raise ValueError('Use at most three citations per point.')
   selected=[]
   for citation in citations:
+   if isinstance(citation,str):
+    if citation not in choices:raise CitationSelectionError('Choose a quote ID from a read passage.')
+    selected.append(choices[citation])
+    continue
    if not isinstance(citation,dict) or not isinstance(citation.get('source_id'),str):
-    raise ValueError('Choose a source ID and quote_index from a read passage.')
+    raise CitationSelectionError('Choose a source ID and quote_index from a read passage.')
    source_id=handles.get(citation['source_id'],citation['source_id'])
    index=citation.get('quote_index');options=quotes.get(source_id,[])
    if type(index) is not int or not 1<=index<=len(options):
-    raise ValueError('Read the source, then choose an actual quote_index from its quote_options.')
+    raise CitationSelectionError('Read the source, then choose an actual quote_index from its quote_options.')
    selected.append({'source_id':source_id,'quote':options[index-1]['text']})
   resolved.append({**point,'citations':selected})
  return resolved
 
 
-def _points_by_aspect(points,aspects):
+def points_by_aspect(points,aspects):
  if not aspects or not isinstance(points,list) or len(points)!=len(aspects):
   raise ValueError('Submit exactly one point for every planned aspect, including missing parts.')
  by_id={}
@@ -143,7 +157,7 @@ def _points_by_aspect(points,aspects):
 
 def prepare_scoped_submission(points, plan, selected):
     """Keep independent points and turn excluded dependencies into evidence gaps."""
-    by_id = _points_by_aspect(points, plan['aspects'])
+    by_id = points_by_aspect(points, plan['aspects'])
     named = set(plan['named_documents'])
     may_refine = len(by_id) > 1 and bool(named - selected)
     aspects, submission = [], []
@@ -175,13 +189,13 @@ def prepare_scoped_submission(points, plan, selected):
     return submission, {**plan, 'aspects': aspects}
 
 
-class MissingLectureCitations(ValueError):
+class MissingLectureCitations(CitationSelectionError):
     """A supported point omits one or more of its required lectures."""
 
 
 def validate_analysis(points,plan,evidence,selected_documents=None):
  aspects=plan.get('aspects',[]) if isinstance(plan,dict) else []
- by_id=_points_by_aspect(points,aspects)
+ by_id=points_by_aspect(points,aspects)
  selected=set(selected_documents) if selected_documents is not None else None
  citations=[];citation_keys={};checked_points=[]
  for aspect in aspects:
@@ -192,7 +206,7 @@ def validate_analysis(points,plan,evidence,selected_documents=None):
   indices=[]
   if status=='supported':
    if reason not in (None,'','not_applicable'):raise ValueError('A supported point cannot declare a missing-evidence reason.')
-   validated=validate_citations(raw,evidence)
+   validated=validate_citations(raw,evidence) if raw or not required else []
    docs={citation['document'] for citation in validated}
    if required-docs:raise MissingLectureCitations(aspect['id']+' ('+aspect['title']+'): this supported point needs citations from its declared lectures: '+', '.join(sorted(required-docs)))
    if selected is not None and docs-selected:raise ValueError('Citations must stay inside the selected lecture scope.')
