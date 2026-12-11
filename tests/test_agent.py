@@ -88,7 +88,7 @@ def test_missing_planned_part_cannot_be_silently_dropped():
 def restricted_cross_lecture():
     corpus = Corpus([
         {'id': 'tools', 'document': 'Tool Calling', 'page': 19,
-         'text': 'The tools parameter carries tool schemas into the model request.'},
+         'text': 'The tools parameter carries tool schemas into the model request. Changing the tool list prevents prefix reuse.'},
         {'id': 'cache', 'document': 'Kv Cache', 'page': 17,
          'text': 'Identical prompt prefixes allow cache reuse.'},
         {'id': 'eval', 'document': 'Evaluations', 'page': 8,
@@ -99,8 +99,8 @@ def restricted_cross_lecture():
     titles = ['Tool schemas', 'Cache reuse', 'Prompt arrangement']
     aspects = [
         {'title': title, 'question': part, 'required_documents': ['Tool Calling', 'Kv Cache']}
-        for title, part in zip(titles, ['How are tool schemas provided?', 'Why does changing schemas affect reuse?',
-                                      'How can the prompt layout improve cache reuse?'])
+        for title, part in zip(titles, ['how tool schemas enter the prompt', 'why changing them affects cache reuse',
+                                      'how to arrange the prompt for caching.'])
     ]
     setup = [response('plan_question', {'aspects': aspects}),
              response('search_materials', {'query': 'tool schemas', 'documents': ['Tool Calling']}),
@@ -163,6 +163,16 @@ def test_excluded_dependency_cannot_block_another_points_valid_answer(restricted
     assert len(result['citations']) == 1
 
 
+def test_scope_review_can_recover_an_independent_draft_without_a_scope_correction(restricted_cross_lecture):
+    case = restricted_cross_lecture
+    known = {key: value for key, value in case.supported.items() if key != 'unneeded_excluded_documents'}
+    tentative = [known, *case.gaps[1:]]
+    result = case.run(tentative, tentative)
+
+    assert [point['reason'] for point in result['points']] == [None, 'not_selected', 'not_selected']
+    assert [citation['document'] for citation in result['citations']] == ['Tool Calling']
+
+
 @pytest.mark.parametrize('invalid_scope', ['selected_lecture', 'last_mention'])
 def test_scope_correction_preserves_selected_and_named_requirements(restricted_cross_lecture, invalid_scope):
     case = restricted_cross_lecture
@@ -174,7 +184,9 @@ def test_scope_correction_preserves_selected_and_named_requirements(restricted_c
         error = 'Keep every named lecture'
 
     approve = ('P1',) if invalid_scope == 'selected_lecture' else ('P1', 'P2', 'P3')
-    result = case.run(invalid, [case.supported, *case.gaps[1:]], approve=approve)
+    result = case.run(invalid, [case.supported, *case.gaps[1:]], approve=approve, original_question=(
+        'Using Tool Calling and KV Cache, explain how tools enter the prompt, how changing them affects reuse, '
+        'and how to arrange a cache-friendly prompt.'))
 
     assert any(error in message for step in result['trace'] if step['name'] == 'submit_analysis'
                for message in step['result'].get('rejected_scope_corrections', {}).values())
@@ -197,7 +209,8 @@ def test_combined_question_keeps_its_excluded_lecture_requirement(restricted_cro
     joint = {'title': 'Compare the two lectures', 'question': 'How do the two lectures relate?',
              'required_documents': ['Tool Calling', 'Kv Cache']}
     result = case.run([case.supported], [case.gaps[0]],
-                      before=[response('plan_question', {'aspects': [joint]}), *case.setup[1:]])
+                      before=[response('plan_question', {'aspects': [joint]}), *case.setup[1:]],
+                      original_question='Compare Tool Calling and KV Cache in one explanation.')
 
     assert 'P1' in result['trace'][-1]['result']['rejected_scope_corrections']
     assert result['status'] == 'insufficient_information'
@@ -214,6 +227,66 @@ def test_scope_review_rejects_an_unrelated_quote_for_a_dependent_point(restricte
     assert [p['status'] for p in result['points']] == ['supported', 'missing', 'missing']
     assert result['points'][1]['reason'] == 'not_selected'
     assert 'doubles the cache cost' not in result['answer']
+
+
+@pytest.mark.parametrize('planned_cache_dependency', [True, False])
+def test_numbered_cache_part_rejects_a_substitute(restricted_cross_lecture, planned_cache_dependency):
+    from scripts.evaluate import score_result
+
+    case = restricted_cross_lecture
+    plan = [dict(aspect) for aspect in case.aspects]
+    substitute = {**case.supported, 'aspect_id': 'P2', 'text': 'Changing tool schemas can prevent prefix reuse.',
+                  'citations': ['S1:2']}
+    if not planned_cache_dependency:
+        plan[1]['required_documents'] = ['Tool Calling']
+        substitute.pop('unneeded_excluded_documents')
+    before = [response('plan_question', {'aspects': plan}), *case.setup[1:]]
+    tentative = [case.supported, substitute, case.gaps[2]]
+    result = case.run(tentative, tentative, before=before, approve=('P1', 'P2'))
+
+    assert result['coverage']['supported'] == 1
+    assert [p['reason'] for p in result['points']] == [None, 'not_selected', 'not_selected']
+    assert result['points'][1]['required_documents'] == ['Tool Calling', 'Kv Cache']
+    assert [citation['document'] for citation in result['citations']] == ['Tool Calling']
+    sample = {'question': case.question, 'expected_status': 'partial',
+              'gold_evidence': [{'document': 'Tool Calling', 'page': 19}]}
+    assert score_result(sample, result, case.corpus,
+                        documents=['Tool Calling', 'Evaluations'])['deterministic_pass']
+
+
+def test_numbered_source_follows_the_subquestion_when_the_plan_reorders_it(restricted_cross_lecture):
+    case = restricted_cross_lecture
+    reordered = [case.aspects[1], case.aspects[0], case.aspects[2]]
+    before = [response('plan_question', {'aspects': reordered}), *case.setup[1:]]
+    substitute = {**case.supported, 'text': 'Changing tool schemas prevents prefix reuse.', 'citations': ['S1:2']}
+    tentative = [substitute, {**case.supported, 'aspect_id': 'P2'}, case.gaps[2]]
+    result = case.run(tentative, tentative, before=before, approve=('P1', 'P2'))
+
+    assert [point['reason'] for point in result['points']] == ['not_selected', None, 'not_selected']
+
+
+def test_a_tool_named_cache_does_not_require_the_kv_cache_lecture(restricted_cross_lecture):
+    case = restricted_cross_lecture
+    tool = {**case.aspects[0], 'question': 'how a tool named cache enters the schema list'}
+    reuse = {**case.aspects[1], 'question': 'why changing the list affects cache reuse'}
+    before = [response('plan_question', {'aspects': [tool, reuse, case.aspects[2]]}), *case.setup[1:]]
+    question = ('Using Tool Calling and KV Cache, explain (1) how a tool named cache enters the schema list, '
+                '(2) why changing the list affects cache reuse, and (3) how to arrange the prompt for caching.')
+    tentative = [case.supported, *case.gaps[1:]]
+    result = case.run(tentative, tentative, before=before, original_question=question)
+
+    assert [point['reason'] for point in result['points']] == [None, 'not_selected', 'not_selected']
+
+
+def test_a_paraphrased_plan_cannot_detach_a_numbered_part_from_its_source(restricted_cross_lecture):
+    case = restricted_cross_lecture
+    paraphrase = {**case.aspects[1], 'question': 'Why do schema changes invalidate the cached prefix and drive up cost?'}
+    draft_plan = response('plan_question', {'aspects': [case.aspects[0], paraphrase, case.aspects[2]]})
+    tentative = [case.supported, *case.gaps[1:]]
+    result = case.run(tentative, tentative, before=[draft_plan, *case.setup])
+
+    assert 'original numbered subquestion' in result['trace'][0]['result']['error']
+    assert [point['reason'] for point in result['points']] == [None, 'not_selected', 'not_selected']
 
 
 def test_scope_review_checks_supported_points_that_never_declared_the_dependency(restricted_cross_lecture):
@@ -672,6 +745,18 @@ def test_tool_menu_reserves_last_call_for_submission_and_reads_after_two_searche
  assert forced_read[0]['function']['parameters']['properties']['source_id']['enum']==['S1','S2']
  assert names(evidence_tools({},3,{'S1':'one'},{'one':[]},tool_count=MAX_TOOLS-2))==['read_passage','submit_analysis']
  assert names(evidence_tools({},3,{'S1':'one'},{'one':[]},tool_count=MAX_TOOLS-1))==['submit_analysis']
+
+
+def test_numbered_plan_only_enumerates_clauses_that_fit_vertex():
+    from agent import evidence_tools
+
+    def subquestion_schema(parts):
+        menu = evidence_tools(None, 0, {}, {}, numbered_parts=parts)
+        return menu[0]['function']['parameters']['properties']['aspects']['items']['properties']['question']
+
+    assert subquestion_schema(['What is caching?', 'What affects reuse?'])['enum'] == [
+        'What is caching?', 'What affects reuse?']
+    assert 'enum' not in subquestion_schema(['第一问' * 150, '第二问' * 150])
 
 
 @pytest.mark.parametrize('extra_reads',[0,1])

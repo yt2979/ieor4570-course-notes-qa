@@ -70,9 +70,11 @@ def mentioned_documents(question,documents):
  return [document for _,document in sorted(found)]
 
 
-def make_plan(aspects,documents,required_documents=()):
+def make_plan(aspects,documents,required_documents=(),*,numbered_sources=None):
  if not isinstance(aspects,list) or not 1<=len(aspects)<=4:
   raise ValueError('Plan one to four requested aspects.')
+ if numbered_sources and len(aspects)!=len(numbered_sources):
+  raise ValueError('Plan one aspect for each of the original numbered subquestions.')
  known={_normal(document):document for document in documents}
  def canonical(names):
   if not isinstance(names,(list,tuple)) or any(not isinstance(name,str) or _normal(name) not in known for name in names):
@@ -80,17 +82,52 @@ def make_plan(aspects,documents,required_documents=()):
   return list(dict.fromkeys(known[_normal(name)] for name in names))
  required=canonical(required_documents)
  planned=[]
+ used_questions=set()
  for index,aspect in enumerate(aspects,1):
   if not isinstance(aspect,dict):raise ValueError('Each aspect must be an object.')
+  subquestion=_text(aspect.get('question'),'Subquestion',600)
   docs=canonical(aspect.get('required_documents'))
   if len(docs)>3:raise ValueError('Use at most three required lectures per aspect.')
-  planned.append({'id':f'P{index}','title':_text(aspect.get('title'),'Aspect title',120),
-                  'question':_text(aspect.get('question'),'Subquestion',600),
-                  'required_documents':[doc for doc in docs if doc in required],'search_targets':docs})
+  fixed=[]
+  if numbered_sources:
+   if subquestion not in numbered_sources or subquestion in used_questions:
+    raise ValueError('Use each original numbered subquestion exactly once in the plan.')
+   used_questions.add(subquestion)
+   fixed=numbered_sources[subquestion]
+  needed=list(dict.fromkeys([*(doc for doc in docs if doc in required),*fixed]))
+  if len(needed)>3:raise ValueError('Use at most three required lectures per aspect, including explicitly requested sources.')
+  search_targets=list(dict.fromkeys([*needed,*docs]))[:3] if fixed else docs
+  entry={'id':f'P{index}','title':_text(aspect.get('title'),'Aspect title',120),'question':subquestion,
+         'required_documents':needed,'search_targets':search_targets}
+  if fixed:entry['fixed_scope_documents']=fixed
+  planned.append(entry)
  included={doc for aspect in planned for doc in aspect['required_documents']}
  if set(required)-included:
   raise ValueError('Include every explicitly named lecture in the plan: '+', '.join(sorted(set(required)-included)))
  return {'aspects':planned,'named_documents':required}
+
+
+def numbered_source_requirements(question, excluded):
+    """Keep explicitly requested lecture coverage on the user's numbered parts."""
+    markers = list(re.finditer(r'(?<!\w)\(([0-9]+)\)\s+|^[ \t]*([0-9]+)[.)][ \t]+', question, re.M))
+    numbers = [marker.group(1) or marker.group(2) for marker in markers]
+    if not 2 <= len(markers) <= 4 or numbers != [str(i) for i in range(1, len(markers) + 1)]:
+        return {}
+
+    header_lectures = mentioned_documents(question[:markers[0].start()], excluded)
+    boundaries = [marker.start() for marker in markers[1:]] + [len(question)]
+    cache_topic = re.compile(r'\bcache[ -]+(?:reuse|cost|friendly|hits?|miss(?:es)?|layout)\b|'
+                             r'\b(?:prompt|prefix)\s+(?:reuse|(?:for\s+)?caching)\b|缓存', re.I)
+    parts = {}
+    for marker, end in zip(markers, boundaries):
+        part = re.sub(r'[,;]\s*(?:and\s*)?$', '', question[marker.end():end].strip(), flags=re.I).strip()
+        if not part or len(part) > 600 or part in parts:
+            return {}
+        sources = set(mentioned_documents(part, excluded))
+        if 'Kv Cache' in header_lectures and cache_topic.search(part):
+            sources.add('Kv Cache')
+        parts[part] = sorted(sources)
+    return parts if any(parts.values()) else {}
 
 
 def quote_options(text):
@@ -168,6 +205,8 @@ def prepare_scoped_submission(points, plan, selected):
         removed = point.get('unneeded_excluded_documents', [])
         if not isinstance(removed, list) or any(not isinstance(doc, str) or doc not in excluded for doc in removed):
             raise ValueError('Remove only excluded lectures originally required by this aspect.')
+        if set(removed).intersection(aspect.get('fixed_scope_documents', ())):
+            raise ValueError('Keep the excluded lecture explicitly requested by this subquestion.')
         if removed and (not may_refine or point.get('status') != 'supported'):
             raise ValueError('Scope corrections require an independent, supported part of a multi-lecture question.')
         if removed and excluded.difference(removed):
